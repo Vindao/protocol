@@ -40,7 +40,7 @@ const decode = (text: string) =>
     .replaceAll("&amp;", "&");
 
 /** The interface for one home directory, with a minimal browser that submits the forms it is shown. */
-export async function openInterface(home: string) {
+export async function openInterface(home: string, language = "en") {
   const errors: string[] = [];
   const app = new App(home, { onError: (message) => errors.push(message) });
   if (hasIdentity(home)) await app.start(openWorkspace(home));
@@ -63,7 +63,9 @@ export async function openInterface(home: string) {
   }
   async function visit(path: string): Promise<Answer> {
     at = path;
-    return follow(await send(origin + base + path, { headers: { cookie } }));
+    return follow(
+      await send(origin + base + path, { headers: { cookie, "accept-language": language } }),
+    );
   }
   /** Submits the first form on the page that contains `button`, with its hidden fields. */
   async function submit(button: string, values: Record<string, string> = {}): Promise<Answer> {
@@ -83,7 +85,10 @@ export async function openInterface(home: string) {
     return follow(
       await send(
         origin + action,
-        { method: "POST", headers: { cookie, origin, "content-type": FORM } },
+        {
+          method: "POST",
+          headers: { cookie, origin, "content-type": FORM, "accept-language": language },
+        },
         fields.toString(),
       ),
     );

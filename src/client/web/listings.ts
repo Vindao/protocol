@@ -1,5 +1,6 @@
 import { listingStatus } from "../../coordination/index.ts";
 import type { ObjectOf } from "../../protocol/index.ts";
+import { t } from "../language.ts";
 import {
   choice,
   currencyField,
@@ -11,7 +12,7 @@ import {
   required,
   signingFlow,
 } from "./forms.ts";
-import { type Html, html } from "./html.ts";
+import { type Html, html, phrase } from "./html.ts";
 import {
   amount,
   badge,
@@ -40,22 +41,27 @@ function details(context: Pick<Context, "me">, item: Listing): Html {
   if (item.type === "demand") {
     const { description, desiredOutcome, budget, deadline } = item.body;
     return facts(
-      ["From", person(context.me, item.author)],
-      ["What is needed", prose(description)],
-      ["Desired outcome", prose(desiredOutcome)],
-      budget && ["Budget", amount(budget.amountMinor, budget.currency)],
-      deadline !== undefined && ["Deadline", date(deadline)],
+      [t("From"), person(context.me, item.author)],
+      [t("What is needed"), prose(description)],
+      [t("Desired outcome"), prose(desiredOutcome)],
+      budget && [t("Budget"), amount(budget.amountMinor, budget.currency)],
+      deadline !== undefined && [t("Deadline"), date(deadline)],
     );
   }
   const { capabilities, description, availability, compensation } = item.body;
   return facts(
-    ["From", person(context.me, item.author)],
-    ["Offers", html`<ul>${capabilities.map((c) => html`<li>${c}</li>`)}</ul>`],
-    description !== undefined && ["Description", prose(description)],
-    availability !== undefined && ["Availability", prose(availability)],
+    [t("From"), person(context.me, item.author)],
+    [t("Offered here"), html`<ul>${capabilities.map((c) => html`<li>${c}</li>`)}</ul>`],
+    description !== undefined && [t("Description"), prose(description)],
+    availability !== undefined && [t("Availability"), prose(availability)],
     compensation && [
-      "Expects",
-      html`${amount(compensation.amountMinor, compensation.currency)}${compensation.per !== undefined && html` per ${compensation.per}`}`,
+      t("Expects"),
+      compensation.per === undefined
+        ? amount(compensation.amountMinor, compensation.currency)
+        : phrase("{amount} per {unit}", {
+            amount: amount(compensation.amountMinor, compensation.currency),
+            unit: compensation.per,
+          }),
     ],
   );
 }
@@ -65,6 +71,19 @@ const FILTERS = [
   ["mine", "Mine"],
   ["closed", "Closed"],
 ] as const;
+
+const NONE = {
+  demand: {
+    open: "No open demands yet.",
+    mine: "No demands of yours yet.",
+    closed: "No closed demands yet.",
+  },
+  offer: {
+    open: "No open offers yet.",
+    mine: "No offers of yours yet.",
+    closed: "No closed offers yet.",
+  },
+} as const;
 
 export function listings(context: Context, kind: Kind): WebReply {
   const { me, session, request } = context;
@@ -81,16 +100,16 @@ export function listings(context: Context, kind: Kind): WebReply {
   const path = `${session.base}/${kind}s`;
   return page(
     context,
-    { title: kind === "demand" ? "Demands" : "Offers", live: true },
-    html`<p>${kind === "demand" ? "What people need." : "What people can do."} Visible to everyone you connect with.</p>
-<p><a class="button" href="${path}/new">${kind === "demand" ? "Describe what you need" : "Offer something"}</a></p>
-<nav aria-label="Filter"><ul class="filter">${FILTERS.map(
+    { title: kind === "demand" ? t("Demands") : t("Offers"), live: true },
+    html`<p>${kind === "demand" ? t("What people need. Visible to everyone you connect with.") : t("What people can do or provide. Visible to everyone you connect with.")}</p>
+<p><a class="button" href="${path}/new">${kind === "demand" ? t("Describe what you need") : t("Offer something")}</a></p>
+<nav aria-label="${t("Filter")}"><ul class="filter">${FILTERS.map(
       ([value, label]) =>
-        html`<li><a href="${path}?show=${value}"${shown === value && html` aria-current="true"`}>${label}</a></li>`,
+        html`<li><a href="${path}?show=${value}"${shown === value && html` aria-current="true"`}>${t(label)}</a></li>`,
     )}</ul></nav>
 ${cards(
   items.map(({ item, status }) => listingCard(context, item, status)),
-  `No ${shown === "mine" ? "" : `${shown} `}${kind}s${shown === "mine" ? " of yours" : ""} yet.`,
+  t(NONE[kind][shown === "mine" || shown === "closed" ? shown : "open"]),
 )}`,
   );
 }
@@ -112,40 +131,43 @@ export function listing(context: Context, item: Listing): WebReply {
   return page(
     context,
     { title: listingTitle(item), live: true },
-    html`<p>${item.type === "demand" ? "Demand" : "Offer"} ${badge(status)}</p>
+    html`<p>${item.type === "demand" ? t("Demand") : t("Offer")} ${badge(status)}</p>
 ${details(context, item)}
 ${
   status === "open" &&
-  html`<div class="actions"><a class="button" href="${session.base}/agreements/new?${item.type}=${slug(item.id)}">Propose an agreement</a>
-${item.author === me.identity.id && html`<a class="button secondary" href="${path}/close">Close this ${item.type}</a>`}</div>`
+  html`<div class="actions"><a class="button" href="${session.base}/agreements/new?${item.type}=${slug(item.id)}">${t("Propose an agreement")}</a>
+${item.author === me.identity.id && html`<a class="button secondary" href="${path}/close">${closeLabel(item)}</a>`}</div>`
 }`,
   );
 }
+
+const closeLabel = (item: Listing) =>
+  item.type === "demand" ? t("Close this demand") : t("Close this offer");
 
 const pathOf = (item: Listing) => `/${item.type}s/${slug(item.id)}`;
 
 export function newDemand(context: Context): WebReply {
   return signingFlow(context, {
-    title: "New demand",
+    title: t("New demand"),
     action: "/demands/new",
     initial: new URLSearchParams(),
     fields: (values) => html`
-${field({ name: "description", label: "What do you need?", values, rows: 4, max: 4000, required: true })}
-${field({ name: "desiredOutcome", label: "What should the result be?", values, rows: 3, max: 4000, required: true, hint: "Describe it so that both sides can tell when it is done." })}
-${field({ name: "budget", label: "Budget", values, decimal: true, hint: "For example 500 or 500.00" })}
+${field({ name: "description", label: t("What do you need?"), values, rows: 4, max: 4000, required: true })}
+${field({ name: "desiredOutcome", label: t("What should the result be?"), values, rows: 3, max: 4000, required: true, hint: t("Describe it so that both sides can tell when it is done.") })}
+${field({ name: "budget", label: t("Budget"), values, decimal: true, hint: t("For example 500 or 500.00") })}
 ${currencyField(values)}
-${field({ name: "deadline", label: "Deadline", values, type: "date", hint: "Until the end of this day" })}`,
+${field({ name: "deadline", label: t("Deadline"), values, type: "date", hint: t("Until the end of this day") })}`,
     perform: (by, values) => {
       const deadline = optional(values, "deadline");
       return by.createDemand({
-        description: required(values, "description", "What do you need?"),
-        desiredOutcome: required(values, "desiredOutcome", "What should the result be?"),
+        description: required(values, "description", t("What do you need?")),
+        desiredOutcome: required(values, "desiredOutcome", t("What should the result be?")),
         ...present("budget", optionalMoney(values, "budget")),
         ...present("deadline", deadline === undefined ? undefined : endOfDay(deadline)),
       });
     },
     review: (item) => details(context, item),
-    consequences: PUBLIC_WARNING,
+    consequences: t(PUBLIC_WARNING),
     next: pathOf,
   });
 }
@@ -153,25 +175,25 @@ ${field({ name: "deadline", label: "Deadline", values, type: "date", hint: "Unti
 function endOfDay(day: string): string {
   const date = new Date(`${day}T23:59:59.999`);
   if (!/^\d{4}-\d\d-\d\d$/.test(day) || Number.isNaN(date.getTime())) {
-    throw new Error("The deadline is not a valid date.");
+    throw new Error(t("The deadline is not a valid date."));
   }
   return date.toISOString();
 }
 
 export function newOffer(context: Context): WebReply {
   return signingFlow(context, {
-    title: "New offer",
+    title: t("New offer"),
     action: "/offers/new",
     initial: new URLSearchParams(),
     fields: (values) => html`
-${field({ name: "capabilities", label: "What do you offer?", values, rows: 3, required: true, hint: "One skill, service or resource per line" })}
-${field({ name: "description", label: "Description", values, rows: 4, max: 4000 })}
-${field({ name: "availability", label: "When are you available?", values, max: 500 })}
-${field({ name: "compensation", label: "What do you expect in return?", values, decimal: true, hint: "An amount, for example 45.00" })}
+${field({ name: "capabilities", label: t("What do you offer?"), values, rows: 3, required: true, hint: t("One skill, service or resource per line") })}
+${field({ name: "description", label: t("Description"), values, rows: 4, max: 4000 })}
+${field({ name: "availability", label: t("When are you available?"), values, max: 500 })}
+${field({ name: "compensation", label: t("What do you expect in return?"), values, decimal: true, hint: t("An amount, for example 45.00") })}
 ${currencyField(values)}
-${field({ name: "per", label: "The amount is per", values, max: 80, hint: "For example hour, page or project" })}`,
+${field({ name: "per", label: t("The amount is per"), values, max: 80, hint: t("For example hour, page or project") })}`,
     perform: (by, values) => {
-      required(values, "capabilities", "What do you offer?");
+      required(values, "capabilities", t("What do you offer?"));
       const compensation = optionalMoney(values, "compensation");
       return by.createOffer({
         capabilities: linesOf(values, "capabilities"),
@@ -184,35 +206,37 @@ ${field({ name: "per", label: "The amount is per", values, max: 80, hint: "For e
       });
     },
     review: (item) => details(context, item),
-    consequences: PUBLIC_WARNING,
+    consequences: t(PUBLIC_WARNING),
     next: pathOf,
   });
 }
 
 export function closeListing(context: Context, item: Listing): WebReply {
   const reasons = {
-    fulfilled: "Fulfilled: it is done or no longer needed because it worked out",
-    withdrawn: "Withdrawn: it is no longer available",
+    fulfilled: t("Fulfilled: it is done or no longer needed because it worked out"),
+    withdrawn: t("Withdrawn: it is no longer available"),
   };
   return signingFlow(context, {
-    title: `Close this ${item.type}`,
+    title: closeLabel(item),
     action: `${pathOf(item)}/close`,
     initial: new URLSearchParams(),
     fields: (values) =>
       html`${details(context, item)}${choice(
         "reason",
-        "Why are you closing it?",
+        t("Why are you closing it?"),
         Object.entries(reasons).map(([value, label]) => ({ value, label })),
         values.get("reason"),
       )}`,
     perform: (by, values) => {
-      const reason = required(values, "reason", "Why are you closing it?");
-      if (reason !== "fulfilled" && reason !== "withdrawn") throw new Error("Choose a reason.");
+      const reason = required(values, "reason", t("Why are you closing it?"));
+      if (reason !== "fulfilled" && reason !== "withdrawn") throw new Error(t("Choose a reason."));
       return by.close(item.id, reason);
     },
     review: (closure) =>
-      html`${details(context, item)}${facts(["Closing as", reasons[closure.body.reason]])}`,
-    consequences: `A closed ${item.type} cannot be opened again. Others keep their copy and see that it is closed. Existing agreements are not affected.`,
+      html`${details(context, item)}${facts([t("Closing as"), reasons[closure.body.reason]])}`,
+    consequences: t(
+      "This cannot be opened again once it is closed. Others keep their copy and see that it is closed. Existing agreements are not affected.",
+    ),
     next: () => pathOf(item),
   });
 }

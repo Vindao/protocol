@@ -1,4 +1,5 @@
 import { safe } from "../format.ts";
+import { type Text, translation, type Values } from "../language.ts";
 
 /** Markup that is safe to send. Only the `html` tag and `exact` create it. */
 export class Html {
@@ -35,3 +36,10 @@ function render(content: Content): string {
 /** Template tag that treats every inserted value as hostile text unless it is already `Html`. */
 export const html = (parts: TemplateStringsArray, ...values: Content[]): Html =>
   new Html(parts.reduce((page, part, i) => page + render(values[i - 1]) + part));
+
+/** Translated text with markup or untrusted values in its {placeholders}. */
+export function phrase<K extends Text>(key: K, ...[values]: Values<K, Content>): Html {
+  const given = values as Record<string, Content> | undefined;
+  const parts = translation(key).split(/\{(\w+)\}/);
+  return new Html(parts.map((part, i) => render(i % 2 ? given?.[part] : part)).join(""));
+}

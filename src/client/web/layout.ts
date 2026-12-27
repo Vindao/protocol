@@ -1,9 +1,10 @@
 import { displayName } from "../../coordination/index.ts";
 import { formatMoney } from "../currency.ts";
 import { shortKey } from "../format.ts";
+import { type Language, language, t } from "../language.ts";
 import type { Participant } from "../participant.ts";
 import type { App } from "./app.ts";
-import { type Content, type Html, html } from "./html.ts";
+import { type Content, type Html, html, phrase } from "./html.ts";
 import type { Session, WebReply, WebRequest } from "./server.ts";
 
 /** Everything a page needs to answer one request. */
@@ -40,7 +41,7 @@ export function page(
   return {
     status,
     page: html`<!doctype html>
-<html lang="en">
+<html lang="${language()}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -49,19 +50,19 @@ export function page(
 <script src="${base}/live.js" defer></script>
 </head>
 <body data-base="${base}" data-version="${app.version()}" data-live="${live ? "yes" : "no"}">
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">${t("Skip to content")}</a>
 <header>
-<p class="brand">Vindao <span>prototype, not for real money</span></p>
+<p class="brand">Vindao <span>${t("prototype, moves no money")}</span></p>
 ${
   me &&
-  html`<nav aria-label="Main"><ul>${NAVIGATION.map(
+  html`<nav aria-label="${t("Main")}"><ul>${NAVIGATION.map(
     ([path, label]) =>
-      html`<li><a href="${base}${path}"${section === path && html` aria-current="page"`}>${label}${
+      html`<li><a href="${base}${path}"${section === path && html` aria-current="page"`}>${t(label)}${
         path === "/" &&
         waiting > 0 &&
-        html` <span class="count">${waiting}<span class="hidden"> waiting for you</span></span>`
+        html` <span class="count">${waiting}<span class="hidden"> ${t("waiting for you")}</span></span>`
       }</a></li>`,
-  )}</ul></nav><p class="self">You are ${person(me, me.identity.id)}</p>`
+  )}</ul></nav><p class="self">${phrase("You are {person}", { person: person(me, me.identity.id) })}</p>`
 }
 </header>
 <div id="notice" role="status"></div>
@@ -83,22 +84,25 @@ function awaitingCount(me: Participant): number {
 export function person(me: Participant, identity: string): Html {
   const name = displayName(me.ledger, identity);
   return html`<span class="person">${name !== undefined && html`<bdi>${name}</bdi> `}<code>${shortKey(identity)}</code>${
-    identity === me.identity.id && html` <span class="badge you">you</span>`
+    identity === me.identity.id && html` <span class="badge you">${t("you")}</span>`
   }</span>`;
 }
 
 /** The same as `person`, for places that allow only plain text. */
 export function personText(me: Participant, identity: string): string {
   const name = displayName(me.ledger, identity);
-  return `${identity === me.identity.id ? "Me: " : ""}${name === undefined ? "" : `${name}, `}${shortKey(identity)}`;
+  const known = `${name === undefined ? "" : `${name}, `}${shortKey(identity)}`;
+  return identity === me.identity.id ? t("Me: {person}", { person: known }) : known;
 }
 
 export const amount = (amountMinor: number, currency: string): Html =>
   html`<span class="amount">${formatMoney({ amountMinor, currency })}</span>`;
 
-const DATE = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+const dateFormat = (locale: Language) =>
+  new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+const DATE = { en: dateFormat("en"), de: dateFormat("de") };
 export const date = (iso: string): Html =>
-  html`<time datetime="${iso}">${DATE.format(new Date(iso))}</time>`;
+  html`<time datetime="${iso}">${DATE[language()].format(new Date(iso))}</time>`;
 
 /** Text written by a person, with its line breaks. */
 export const prose = (text: string): Html => html`<p class="prose">${text}</p>`;
@@ -107,9 +111,9 @@ export const facts = (...rows: ([label: string, value: Content] | false | undefi
   html`<dl>${rows.map((row) => row && html`<div><dt>${row[0]}</dt><dd>${row[1]}</dd></div>`)}</dl>`;
 
 export const warning = (...content: Content[]): Html =>
-  html`<div class="warning"><strong>Please note.</strong> ${content}</div>`;
+  html`<div class="warning"><strong>${t("Please note.")}</strong> ${content}</div>`;
 
-const STATUS: Record<string, string> = {
+const STATUS = {
   open: "Open",
   expired: "Deadline passed",
   fulfilled: "Fulfilled",
@@ -119,9 +123,9 @@ const STATUS: Record<string, string> = {
   rejected: "Rejected",
   settled: "Agreed and settled",
   final: "Agreed record",
-};
-export const badge = (status: string): Html =>
-  html`<span class="badge ${status}">${STATUS[status] ?? status}</span>`;
+} as const;
+export const badge = (status: keyof typeof STATUS): Html =>
+  html`<span class="badge ${status}">${t(STATUS[status])}</span>`;
 
 /** Object ids without their fixed prefix, for use in links. */
 export const slug = (id: string): string => id.replace("sha256:", "");

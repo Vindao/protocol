@@ -1,6 +1,7 @@
 import { agreementView, listingStatus } from "../../coordination/index.ts";
+import { t } from "../language.ts";
 import { agreementCard } from "./agreements.ts";
-import { html } from "./html.ts";
+import { html, phrase } from "./html.ts";
 import { type Context, cards, page, person } from "./layout.ts";
 import { type Listing, listingCard } from "./listings.ts";
 import type { WebReply } from "./server.ts";
@@ -26,41 +27,48 @@ export function home(context: Context): WebReply {
 
   return page(
     context,
-    { title: "Home", live: true },
-    html`<section><h2>Needs your decision</h2>
+    { title: t("Home"), live: true },
+    html`<section><h2>${t("Needs your decision")}</h2>
 ${cards(
   [
     ...mine.agreements.map((view) => agreementCard(context, view)),
     ...mine.settlements.map((view) => settlementCard(context, view)),
   ],
-  "Nothing is waiting for you.",
+  t("Nothing is waiting for you."),
 )}</section>
-<section><h2>Connection</h2>
+<section><h2>${t("Connection")}</h2>
 <p>${
       connected.length === 0
-        ? html`Nobody is connected. <a href="${base}/people">Add someone or share your address</a>.`
-        : html`Connected with ${connected.map((peer) => {
-            const identity = app.identityOf(peer);
-            return html`${identity === undefined ? "someone who has not identified themselves yet" : person(me, identity)} `;
-          })}`
+        ? phrase("Nobody is connected. {link}.", {
+            link: html`<a href="${base}/people">${t("Add someone or share your address")}</a>`,
+          })
+        : phrase("Connected with {people}", {
+            people: connected.map((peer) => {
+              const identity = app.identityOf(peer);
+              return html`${identity === undefined ? t("someone who has not identified themselves yet") : person(me, identity)} `;
+            }),
+          })
     }</p></section>
-<section><h2>Waiting for others</h2>
+<section><h2>${t("Waiting for others")}</h2>
 ${cards(
   [
     ...agreements.filter(waitingForOthers).map((view) => agreementCard(context, view)),
     ...settlements.filter(waitingForOthers).map((view) => settlementCard(context, view)),
   ],
-  "Nothing.",
+  t("Nothing."),
 )}</section>
-<section><h2>Work in progress</h2>
+<section><h2>${t("Work in progress")}</h2>
 ${cards(
   agreements.filter((view) => view.status === "active").map((view) => agreementCard(context, view)),
-  "No agreement is waiting for a settlement.",
+  t("No agreement is waiting for a settlement."),
 )}</section>
-<section><h2>New from others</h2>
+<section><h2>${t("New from others")}</h2>
 ${cards(
   listings.map((item) => listingCard(context, item)),
-  html`No demands or offers from others yet. You can <a href="${base}/demands/new">describe what you need</a> or <a href="${base}/offers/new">offer something</a>.`,
+  phrase("No demands or offers from others yet. You can {need} or {offer}.", {
+    need: html`<a href="${base}/demands/new">${t("describe what you need")}</a>`,
+    offer: html`<a href="${base}/offers/new">${t("offer something")}</a>`,
+  }),
 )}</section>`,
   );
 }

@@ -2,6 +2,7 @@ import { type AgreementView, agreementView, listingStatus } from "../../coordina
 import type { Body, ObjectOf, Share } from "../../protocol/index.ts";
 import { fixedShares } from "../../settlement/index.ts";
 import { editableAmount } from "../currency.ts";
+import { t } from "../language.ts";
 import { approvalList, decide, decisionForms } from "./decisions.ts";
 import {
   choice,
@@ -15,7 +16,7 @@ import {
   select,
   signingFlow,
 } from "./forms.ts";
-import { type Content, type Html, html, readable } from "./html.ts";
+import { type Content, type Html, html, phrase, readable } from "./html.ts";
 import {
   amount,
   badge,
@@ -65,12 +66,12 @@ function terms(context: Pick<Context, "me" | "session">, body: Body<"agreement">
     (id) => me.ledger.require(id, "demand", "offer") as Listing,
   );
   return html`${facts(
-    ["Work to be done", prose(body.scope)],
-    ["Expected result", prose(body.expectedOutcomes)],
-    ["Compensation", amount(compensation.amountMinor, compensation.currency)],
+    [t("Work to be done"), prose(body.scope)],
+    [t("Expected result"), prose(body.expectedOutcomes)],
+    [t("Compensation"), amount(compensation.amountMinor, compensation.currency)],
   )}
-<h3>Who takes part and how it is shared</h3>
-<p>Expenses are paid back first. What remains is shared like this. The amounts assume there are no expenses.</p>
+<h3>${t("Who takes part and how it is shared")}</h3>
+<p>${t("Expenses are paid back first. What remains is shared like this. The amounts assume there are no expenses.")}</p>
 ${
   split
     ? cards(
@@ -80,17 +81,17 @@ ${
         ),
         "",
       )
-    : html`${warning("This app cannot work out how this agreement would share the result, so you cannot approve it here.")}
+    : html`${warning(t("This app cannot work out how this agreement would share the result, so you cannot approve it here."))}
 <ul>${body.participants.map((id) => html`<li>${person(me, id)}</li>`)}</ul>
-<p>Rule: <code>${distribution.mechanism}</code> <code>${JSON.stringify(distribution.params)}</code></p>`
+<p>${t("Rule:")} <code>${distribution.mechanism}</code> <code>${JSON.stringify(distribution.params)}</code></p>`
 }
-<h3>If you later disagree about a different split</h3>
+<h3>${t("If you later disagree about a different split")}</h3>
 ${
   fallback.type === "original-agreement"
-    ? html`<p>The split above applies. This is a promise between you: no software can force anyone to sign.</p>`
-    : html`<p>You follow this procedure. It is a promise between you: no software can enforce it.</p>${prose(fallback.description)}`
+    ? html`<p>${t("The split above applies. This is a promise between you: no software can force anyone to sign.")}</p>`
+    : html`<p>${t("You follow this procedure. It is a promise between you: no software can enforce it.")}</p>${prose(fallback.description)}`
 }
-<h3>Based on</h3>
+<h3>${t("Based on")}</h3>
 ${cards(
   linked.map((item) => listingCard(context, item)),
   "",
@@ -105,11 +106,11 @@ export function agreements(context: Context): WebReply {
     .reverse();
   return page(
     context,
-    { title: "Agreements", live: true },
-    html`<p>Only the people in an agreement can see it. To propose one, open a demand or an offer.</p>
+    { title: t("Agreements"), live: true },
+    html`<p>${t("Only the people in an agreement can see it. To propose one, open a demand or an offer.")}</p>
 ${cards(
   views.map((view) => agreementCard(context, view)),
-  "No agreements yet.",
+  t("No agreements yet."),
 )}`,
   );
 }
@@ -121,7 +122,7 @@ export function agreementCard(
   const { scope, compensation, participants } = agreement.body;
   return html`<h3><a href="${session.base}/agreements/${slug(agreement.id)}">${firstLine(scope)}</a></h3>
 <p>${badge(status)} ${amount(compensation.amountMinor, compensation.currency)}</p>
-<p>With ${participants.filter((id) => id !== me.identity.id).map((id) => html`${person(me, id)} `)}</p>`;
+<p>${phrase("With {people}", { people: participants.filter((id) => id !== me.identity.id).map((id) => html`${person(me, id)} `) })}</p>`;
 }
 
 export function agreement(context: Context, { id }: ObjectOf<"agreement">): WebReply {
@@ -139,12 +140,14 @@ export function agreement(context: Context, { id }: ObjectOf<"agreement">): WebR
   const active = status === "active" || status === "settled";
   const path = `${session.base}/agreements/${slug(id)}`;
   const guidance: Record<AgreementView["status"], Content> = {
-    proposed: "It takes effect once everyone in it has approved.",
-    rejected:
+    proposed: t("It takes effect once everyone in it has approved."),
+    rejected: t(
       "Someone has rejected this. It takes effect only if they change their mind. You can propose a new agreement instead.",
-    active: "Everyone has approved. Record what you contribute, then propose a settlement.",
-    settled:
+    ),
+    active: t("Everyone has approved. Record what you contribute, then propose a settlement."),
+    settled: t(
       "At least one settlement has been approved by everyone. You can add more, for example one per milestone.",
+    ),
   };
   return page(
     context,
@@ -154,32 +157,34 @@ export function agreement(context: Context, { id }: ObjectOf<"agreement">): WebR
       status: error === undefined ? 200 : 422,
     },
     problem(error),
-    html`<p>Agreement ${badge(status)} proposed by ${person(me, object.author)}, dated ${date(object.createdAt)}</p>
+    html`<p>${phrase("Agreement {status} proposed by {person}, dated {date}", { status: badge(status), person: person(me, object.author), date: date(object.createdAt) })}</p>
 <p>${guidance[status]}</p>
 ${
   active &&
-  html`<div class="actions"><a class="button" href="${path}/contribute">Record a contribution</a> <a class="button" href="${path}/settle">Propose a settlement</a></div>`
+  html`<div class="actions"><a class="button" href="${path}/contribute">${t("Record a contribution")}</a> <a class="button" href="${path}/settle">${t("Propose a settlement")}</a></div>`
 }
-<section><h2>Terms</h2>${terms(context, object.body)}</section>
-<section><h2>Approvals</h2>${approvalList(context, object, approvals)}</section>
+<section><h2>${t("Terms")}</h2>${terms(context, object.body)}</section>
+<section><h2>${t("Approvals")}</h2>${approvalList(context, object, approvals)}</section>
 ${decisionForms(context, object, approvals, {
-  consequences: "By approving you accept the work, the amount, the split and the fallback above.",
+  consequences: t(
+    "By approving you accept the work, the amount, the split and the fallback above.",
+  ),
   ...(plannedSplit(context, object.body)
     ? {}
     : {
-        blocked: html`<p>You cannot approve this here, because this app does not support its way of sharing.</p>`,
+        blocked: html`<p>${t("You cannot approve this here, because this app does not support its way of sharing.")}</p>`,
       }),
 })}
-<section><h2>Contributions</h2>
-<p class="hint">Each entry is what its author says. The others have not confirmed it.</p>
+<section><h2>${t("Contributions")}</h2>
+<p class="hint">${t("Each entry is what its author says. The others have not confirmed it.")}</p>
 ${cards(
   contributions.map((c) => contributionBody(context, c)),
-  "None recorded yet.",
+  t("None recorded yet."),
 )}</section>
-<section><h2>Settlements</h2>
+<section><h2>${t("Settlements")}</h2>
 ${cards(
   settlements.map((s) => settlementCard(context, me.settlement(s.id))),
-  "None proposed yet.",
+  t("None proposed yet."),
 )}</section>`,
   );
 }
@@ -188,30 +193,31 @@ const contributionBody = (
   { me }: Pick<Context, "me">,
   { author, createdAt, body }: ObjectOf<"contribution">,
 ): Html =>
-  html`<p>${person(me, author)}, dated ${date(createdAt)}</p>${prose(body.description)}${
+  html`<p>${phrase("{person}, dated {date}", { person: person(me, author), date: date(createdAt) })}</p>${prose(body.description)}${
     body.evidence && html`<ul>${body.evidence.map((e) => html`<li>${e}</li>`)}</ul>`
   }`;
 
 export function newContribution(context: Context, { id }: ObjectOf<"agreement">): WebReply {
   const path = `/agreements/${slug(id)}`;
   return signingFlow(context, {
-    title: "Record a contribution",
+    title: t("Record a contribution"),
     action: `${path}/contribute`,
     initial: new URLSearchParams(),
     fields: (values) => html`
-${field({ name: "description", label: "What did you do?", values, rows: 5, max: 4000, required: true })}
-${field({ name: "evidence", label: "Where can the others see it?", values, rows: 3, hint: "One link or reference per line" })}`,
+${field({ name: "description", label: t("What did you do?"), values, rows: 5, max: 4000, required: true })}
+${field({ name: "evidence", label: t("Where can the others see it?"), values, rows: 3, hint: t("One link or reference per line") })}`,
     perform: (by, values) => {
       const evidence = linesOf(values, "evidence");
       return by.recordContribution({
         agreement: id,
-        description: required(values, "description", "What did you do?"),
+        description: required(values, "description", t("What did you do?")),
         ...present("evidence", evidence.length > 0 ? evidence : undefined),
       });
     },
     review: (object) => contributionBody(context, object),
-    consequences:
+    consequences: t(
       "Everyone in the agreement can read this. It cannot be changed or deleted, but you can add another entry.",
+    ),
     next: () => path,
   });
 }
@@ -245,11 +251,11 @@ export function newAgreement(context: Context): WebReply {
     });
 
   return signingFlow(context, {
-    title: "Propose an agreement",
+    title: t("Propose an agreement"),
     action: "/agreements/new",
     initial: initialTerms(subject),
     fields: (from) => html`
-<p>Based on:</p>${cards(
+<p>${t("Based on:")}</p>${cards(
       linked.map(
         (item) =>
           html`${listingCard(context, item)}${item === subject && html`<input type="hidden" name="${item.type}" value="${slug(item.id)}">`}`,
@@ -257,32 +263,32 @@ export function newAgreement(context: Context): WebReply {
       "",
     )}
 ${counterpartSelect(context, subject, from)}
-${field({ name: "scope", label: "What work will be done?", values: from, rows: 5, max: 8000, required: true })}
-${field({ name: "expectedOutcomes", label: "What should the result be?", values: from, rows: 3, max: 8000, required: true })}
-${field({ name: "compensation", label: "Compensation in total", values: from, required: true, decimal: true, hint: "For everyone together, for example 500.00" })}
+${field({ name: "scope", label: t("What work will be done?"), values: from, rows: 5, max: 8000, required: true })}
+${field({ name: "expectedOutcomes", label: t("What should the result be?"), values: from, rows: 3, max: 8000, required: true })}
+${field({ name: "compensation", label: t("Compensation in total"), values: from, required: true, decimal: true, hint: t("For everyone together, for example 500.00") })}
 ${currencyField(from, true)}
-<fieldset><legend>Who takes part, and with which share?</legend>
-<p class="hint">Shares are proportions in whole numbers. 20 and 80 means 20% and 80%, and so does 1 and 4. Leave a share empty if that person does not take part. You will see the amounts before you sign.</p>
+<fieldset><legend>${t("Who takes part, and with which share?")}</legend>
+<p class="hint">${t("Shares are proportions in whole numbers. 20 and 80 means 20% and 80%, and so does 1 and 4. Leave a share empty if that person does not take part. You will see the amounts before you sign.")}</p>
 ${listed.map(shareField(from))}
-${rest.length > 0 && html`<details><summary>Add someone else</summary>${rest.map(shareField(from))}</details>`}
-${others.length === 0 && warning("You do not know anyone yet. Connect with someone on the People page first.")}
+${rest.length > 0 && html`<details><summary>${t("Add someone else")}</summary>${rest.map(shareField(from))}</details>`}
+${others.length === 0 && warning(t("You do not know anyone yet. Connect with someone on the People page first."))}
 </fieldset>
 ${choice(
   "fallback",
-  "If you later disagree about a different split",
+  t("If you later disagree about a different split"),
   [
-    { value: "original-agreement", label: "The shares above apply" },
-    { value: "dispute-process", label: "We follow a procedure described here:" },
+    { value: "original-agreement", label: t("The shares above apply") },
+    { value: "dispute-process", label: t("We follow a procedure described here:") },
   ],
   from.get("fallback"),
 )}
-${field({ name: "disputeProcess", label: "Procedure", values: from, rows: 3, max: 4000, hint: "Only if you chose a procedure, for example who mediates" })}`,
+${field({ name: "disputeProcess", label: t("Procedure"), values: from, rows: 3, max: 4000, hint: t("Only if you chose a procedure, for example who mediates") })}`,
     perform: (by, from) => {
       const weights = [...from]
         .filter(([name, value]) => name.startsWith(SHARE) && value.trim() !== "")
         .map(([name, value]) => [name.slice(SHARE.length), wholeNumber(value)] as const);
       if (weights.length < 2 || !weights.some(([id]) => id === self)) {
-        throw new Error("Enter a share for yourself and for at least one other person.");
+        throw new Error(t("Enter a share for yourself and for at least one other person."));
       }
       const process = from.get("fallback") === "dispute-process";
       const ids = (type: Listing["type"]) =>
@@ -294,9 +300,9 @@ ${field({ name: "disputeProcess", label: "Procedure", values: from, rows: 3, max
         demands: ids("demand"),
         offers: ids("offer"),
         participants: weights.map(([id]) => id),
-        scope: required(from, "scope", "What work will be done?"),
-        expectedOutcomes: required(from, "expectedOutcomes", "What should the result be?"),
-        compensation: moneyFrom(from, "compensation", "Compensation in total"),
+        scope: required(from, "scope", t("What work will be done?")),
+        expectedOutcomes: required(from, "expectedOutcomes", t("What should the result be?")),
+        compensation: moneyFrom(from, "compensation", t("Compensation in total")),
         distribution: {
           mechanism: fixedShares.name,
           params: { weights: Object.fromEntries(weights) },
@@ -304,14 +310,15 @@ ${field({ name: "disputeProcess", label: "Procedure", values: from, rows: 3, max
         fallback: process
           ? {
               type: "dispute-process",
-              description: required(from, "disputeProcess", "Procedure"),
+              description: required(from, "disputeProcess", t("Procedure")),
             }
           : { type: "original-agreement" },
       });
     },
     review: (object) => terms(context, object.body),
-    consequences:
+    consequences: t(
       "The people taking part will receive this proposal. It cannot be changed or withdrawn. Proposing is not approving: you approve in the next step.",
+    ),
     next: (object) => `/agreements/${slug(object.id)}`,
   });
 }
@@ -329,9 +336,9 @@ function counterpartSelect(
   if (open.length === 0) return false;
   return select(
     type,
-    html`Matching ${type} <span class="optional">optional</span>`,
+    html`${type === "offer" ? t("Matching offer") : t("Matching demand")} <span class="optional">${t("optional")}</span>`,
     [
-      { value: "", label: "None" },
+      { value: "", label: t("None") },
       ...open.map((item) => ({
         value: slug(item.id),
         label: `${listingTitle(item)} (${personText(me, item.author)})`,
@@ -356,7 +363,7 @@ function initialTerms({ body }: Listing): URLSearchParams {
 
 function wholeNumber(text: string): number {
   if (!/^\d{1,7}$/.test(text.trim())) {
-    throw new Error(`Shares are whole numbers such as 20, not "${text.trim()}".`);
+    throw new Error(t('Shares are whole numbers such as 20, not "{text}".', { text: text.trim() }));
   }
   return Number(text);
 }

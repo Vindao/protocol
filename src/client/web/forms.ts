@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Money } from "../../protocol/index.ts";
 import { parseAmount } from "../currency.ts";
+import { t, translateMessage } from "../language.ts";
 import type { Participant } from "../participant.ts";
 import { type Content, exact, type Html, html } from "./html.ts";
 import { type Context, page, warning } from "./layout.ts";
@@ -11,7 +12,7 @@ export const optional = (values: URLSearchParams, name: string): string | undefi
 
 export function required(values: URLSearchParams, name: string, label: string): string {
   const value = optional(values, name);
-  if (value === undefined) throw new Error(`"${label}" is missing.`);
+  if (value === undefined) throw new Error(t('"{label}" is missing.', { label }));
   return value;
 }
 
@@ -22,7 +23,7 @@ export const linesOf = (values: URLSearchParams, name: string): string[] =>
     .filter(Boolean);
 
 const currencyOf = (values: URLSearchParams) =>
-  required(values, "currency", "Currency").toUpperCase();
+  required(values, "currency", t("Currency")).toUpperCase();
 
 export const moneyFrom = (values: URLSearchParams, name: string, label: string): Money =>
   parseAmount(required(values, name, label), currencyOf(values));
@@ -67,7 +68,7 @@ export function field({
     required && html` required`
   }${max !== undefined && html` maxlength="${max}"`}`;
   return html`<div class="field">
-<label for="${name}">${label}${!required && !conditional && html` <span class="optional">optional</span>`}</label>
+<label for="${name}">${label}${!required && !conditional && html` <span class="optional">${t("optional")}</span>`}</label>
 ${hint !== undefined && html`<p class="hint" id="${name}-hint">${hint}</p>`}
 ${
   rows === undefined
@@ -81,11 +82,11 @@ ${value}</textarea>`
 export const currencyField = (values: URLSearchParams, needed = false): Html =>
   field({
     name: "currency",
-    label: "Currency",
+    label: t("Currency"),
     values,
     max: 3,
     required: needed,
-    hint: "Three-letter code, for example EUR",
+    hint: t("Three-letter code, for example EUR"),
   });
 
 export function select(
@@ -123,7 +124,7 @@ export const formToken = ({ session }: Pick<Context, "session">): Html =>
 
 export const problem = (message: string | undefined): Content =>
   message !== undefined &&
-  html`<div class="problem" role="alert" tabindex="-1"><strong>This did not work.</strong> ${message}</div>`;
+  html`<div class="problem" role="alert" tabindex="-1"><strong>${t("This did not work.")}</strong> ${translateMessage(message)}</div>`;
 
 export const reviewId = (): Html =>
   html`<input type="hidden" name="reviewId" value="${randomUUID()}">`;
@@ -158,7 +159,7 @@ export function signingFlow<T>(context: Context, flow: Signing<T>): WebReply {
       problem(error),
       html`<form method="post" action="${action}">${formToken(context)}
 ${flow.fields(values)}
-<div class="actions"><button name="step" value="review">Review before signing</button>
+<div class="actions"><button name="step" value="review">${t("Review before signing")}</button>
 ${flow.extra && html`<button class="secondary" name="step" value="${flow.extra.step}" formnovalidate>${flow.extra.label}</button>`}</div>
 </form>`,
     );
@@ -168,7 +169,7 @@ ${flow.extra && html`<button class="secondary" name="step" value="${flow.extra.s
   const step = request.form.get("step");
   try {
     if (step === "sign") {
-      const id = required(request.form, "reviewId", "Review");
+      const id = required(request.form, "reviewId", t("Review"));
       return { redirect: app.once(id, () => flow.next(flow.perform(me, values))) };
     }
     if (step !== "review") {
@@ -178,14 +179,14 @@ ${flow.extra && html`<button class="secondary" name="step" value="${flow.extra.s
     const object = flow.perform(me.rehearsal(), values);
     return page(
       context,
-      { title: "Check before you sign" },
-      html`<p>${flow.title}. Nothing has been signed or sent yet.</p>
+      { title: t("Check before you sign") },
+      html`<p>${flow.title}. ${t("Nothing has been signed or sent yet.")}</p>
 <section class="document">${flow.review(object)}</section>
 ${warning(flow.consequences)}
 <form method="post" action="${action}">${formToken(context)}${reviewId()}
 ${[...values].map(([name, value]) => html`<input type="hidden" name="${exact(name)}" value="${exact(value)}">`)}
-<div class="actions"><button name="step" value="sign">Sign and send</button>
-<button class="secondary" name="step" value="edit">Go back and change</button></div>
+<div class="actions"><button name="step" value="sign">${t("Sign and send")}</button>
+<button class="secondary" name="step" value="edit">${t("Go back and change")}</button></div>
 </form>`,
     );
   } catch (error) {

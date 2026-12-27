@@ -117,6 +117,7 @@ owner-only permissions, it cannot be recovered or revoked, and anyone who copies
 ## Documentation
 
 - [Vision](docs/VISION.md): purpose, principles and untested assumptions
+- [Erste Schritte](docs/ERSTE_SCHRITTE.md): a guide in German for Windows, without a terminal
 - [Connecting from different places](docs/CONNECTING.md): joining someone, and running a relay
 - [Protocol](docs/PROTOCOL.md): objects, signatures and synchronisation
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)

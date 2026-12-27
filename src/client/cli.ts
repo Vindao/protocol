@@ -9,13 +9,14 @@ import * as format from "./format.ts";
 import { Participant } from "./participant.ts";
 import { initWorkspace, openWorkspace, resolveHome, type Workspace } from "./workspace.ts";
 
-const HELP = `vindao: decentralised economic coordination (prototype, do not use with real money)
+const HELP = `vindao: decentralised economic coordination (prototype, moves no money)
 
 Usage: vindao <command> [options]
 
 Start here
-  web [--port <n>] [--listen <multiaddr>]... [--relay <multiaddr>]
-                                          Run your node with an interface in your browser
+  web [--port <n>] [--listen <multiaddr>]... [--relay <multiaddr>] [--open]
+                                          Run your node with an interface in your browser.
+                                          --open opens it, or the one already running
 
 Setup
   init [--name <display name>] [--import <key.pem>]
@@ -69,6 +70,7 @@ const options = {
   relay: text,
   allow: many,
   port: text,
+  open: { type: "boolean" },
   description: text,
   outcome: text,
   budget: text,
@@ -126,7 +128,13 @@ async function main(args: string[]): Promise<void> {
     const port = integer(values.port ?? "0");
     if (port > 65_535) throw new Error("--port must be at most 65535");
     const { runWeb } = await import("./web/run-web.ts");
-    return runWeb(home, { listen: values.listen, relay, port, json: values.json ?? false });
+    return runWeb(home, {
+      listen: values.listen,
+      relay,
+      port,
+      json: values.json ?? false,
+      open: values.open ?? false,
+    });
   }
 
   const workspace = openWorkspace(home);

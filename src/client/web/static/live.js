@@ -1,5 +1,19 @@
 // Keeps the page current and adds copy buttons. Everything else works without this script.
 const POLL_MS = 2000;
+const GERMAN = {
+  "Show it": "Anzeigen",
+  "Updated with new activity.": "Aktualisiert: Es gibt Neues.",
+  "This session has ended. Open the new link shown in the window that runs Vindao.":
+    "Diese Sitzung ist beendet. Starte Vindao noch einmal über das Symbol, oder öffne den neuen Link.",
+  "There is new activity.": "Es gibt Neues.",
+  "There is new activity. You will see it when you are done here.":
+    "Es gibt Neues. Du siehst es, wenn du hier fertig bist.",
+  "Vindao is not running. Start it again and open the new link it prints.":
+    "Vindao läuft nicht. Starte es noch einmal.",
+  "Copied.": "Kopiert.",
+};
+const t = (text) => (document.documentElement.lang === "de" ? GERMAN[text] : text);
+
 const { base, live } = document.body.dataset;
 let shown = document.body.dataset.version;
 let written = false;
@@ -11,7 +25,7 @@ function announce(text, action) {
   if (!action) return;
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = "Show it";
+  button.textContent = t("Show it");
   button.addEventListener("click", action);
   notice.append(" ", button);
 }
@@ -39,9 +53,9 @@ async function refresh() {
   shown = next.body.dataset.version;
   written = false;
   showCopyButtons();
-  announce("Updated with new activity.");
+  announce(t("Updated with new activity."));
   setTimeout(() => {
-    if (notice.textContent === "Updated with new activity.") notice.replaceChildren();
+    if (notice.textContent === t("Updated with new activity.")) notice.replaceChildren();
   }, 8000);
 }
 
@@ -49,7 +63,9 @@ async function poll() {
   try {
     const response = await fetch(`${base}/version`);
     if (!response.ok) {
-      announce("This session has ended. Open the new link shown in the window that runs Vindao.");
+      announce(
+        t("This session has ended. Open the new link shown in the window that runs Vindao."),
+      );
       return;
     }
     const version = await response.text();
@@ -58,12 +74,12 @@ async function poll() {
         await refresh();
       } else {
         shown = version;
-        if (live === "yes") announce("There is new activity.", refresh);
-        else announce("There is new activity. You will see it when you are done here.");
+        if (live === "yes") announce(t("There is new activity."), refresh);
+        else announce(t("There is new activity. You will see it when you are done here."));
       }
     }
   } catch {
-    announce("Vindao is not running. Start it again and open the new link it prints.");
+    announce(t("Vindao is not running. Start it again and open the new link it prints."));
   }
   setTimeout(poll, POLL_MS);
 }
@@ -79,7 +95,7 @@ document.addEventListener("click", async (event) => {
   const button = event.target.closest?.("[data-copy]");
   if (!button) return;
   await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
-  announce("Copied.");
+  announce(t("Copied."));
 });
 
 showCopyButtons();

@@ -1,5 +1,6 @@
 import type { Money } from "../protocol/index.ts";
 import { money } from "./format.ts";
+import { language, t } from "./language.ts";
 
 /**
  * Decimals per currency, from ISO 4217. `Intl` is not usable for this: it follows everyday usage, for
@@ -32,18 +33,19 @@ function toDecimal({ amountMinor, currency }: Money): string | undefined {
   return `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
 }
 
-/** For example "EUR 1,234.50". Unknown currencies stay in minor units rather than being guessed. */
+/** For example "EUR 1,234.50", or "EUR 1.234,50" in German. Unknown currencies stay in minor units rather than being guessed. */
 export function formatMoney(amount: Money): string {
   const decimal = toDecimal(amount);
   if (decimal === undefined) return money(amount);
   const [whole = "", fraction] = decimal.split(".");
-  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, ",");
-  return `${amount.currency}\u00A0${grouped}${fraction === undefined ? "" : `.${fraction}`}`;
+  const [group, point] = language() === "de" ? [".", ","] : [",", "."];
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, group);
+  return `${amount.currency}\u00A0${grouped}${fraction === undefined ? "" : `${point}${fraction}`}`;
 }
 
 /** The text a person would type for this amount. */
 export const editableAmount = (amount: Money): string =>
-  toDecimal(amount) ?? String(amount.amountMinor);
+  (toDecimal(amount) ?? String(amount.amountMinor)).replace(".", language() === "de" ? "," : ".");
 
 /** Reads a typed amount. Refuses anything that could be read in two ways. */
 export function parseAmount(text: string, currency: string): Money {
@@ -55,15 +57,25 @@ export function parseAmount(text: string, currency: string): Money {
   const [, whole = "", fraction = ""] = match ?? [];
   if (!match || fraction.length > decimals) {
     const rule = !DECIMALS.has(currency)
-      ? `is not a currency this app knows, so enter whole minor units, for example 5000`
+      ? t(
+          "{currency} is not a currency this app knows, so enter whole minor units, for example 5000.",
+          { currency },
+        )
       : decimals === 0
-        ? "has no decimals, for example 5000"
-        : `has up to ${decimals} decimals, for example ${toDecimal({ amountMinor: 5 * 10 ** (decimals + 2), currency })}`;
+        ? t("{currency} has no decimals, for example 5000.", { currency })
+        : t("{currency} has up to {decimals} decimals, for example {example}.", {
+            currency,
+            decimals,
+            example: editableAmount({ amountMinor: 5 * 10 ** (decimals + 2), currency }),
+          });
     throw new Error(
-      `"${text.trim()}" is not a clear amount. ${currency} ${rule}. Do not separate thousands.`,
+      t('"{text}" is not a clear amount. {rule} Do not separate thousands.', {
+        text: text.trim(),
+        rule,
+      }),
     );
   }
   const amountMinor = Number(whole + fraction.padEnd(decimals, "0"));
-  if (!Number.isSafeInteger(amountMinor)) throw new Error("That amount is too large.");
+  if (!Number.isSafeInteger(amountMinor)) throw new Error(t("That amount is too large."));
   return { amountMinor, currency };
 }

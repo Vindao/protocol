@@ -1,3 +1,4 @@
+import { t } from "../language.ts";
 import { agreement, agreements, newAgreement, newContribution } from "./agreements.ts";
 import type { App } from "./app.ts";
 import { home } from "./home.ts";
@@ -72,7 +73,7 @@ function route(context: Context): WebReply | undefined {
 const notFound = (context: Context): WebReply =>
   page(
     context,
-    { title: "Not found", status: 404 },
-    html`<p>There is nothing here. It may not have arrived from the other person yet.</p>
-<p><a href="${context.session.base}/">Go to Home</a></p>`,
+    { title: t("Not found"), status: 404 },
+    html`<p>${t("There is nothing here. It may not have arrived from the other person yet.")}</p>
+<p><a href="${context.session.base}/">${t("Go to Home")}</a></p>`,
   );
