@@ -14,6 +14,11 @@ contributor.
 - Nobody should be able to take this code, remove its transparency and offer it as the same thing.
 - The project does not seek patents.
 
+**The project's view on copying.** We are not worried about others copying the idea or the name. The network
+should win by coordinating people better than companies do, not by keeping others out. This makes the third
+goal above about transparency for the people who use the software, not about preventing competition, and it
+lowers the priority of the trademark question below. It does not decide the license.
+
 **Options for the code**
 
 - **MIT:** simplest and most widely accepted. Allows closed, modified versions, so it misses the third goal.
