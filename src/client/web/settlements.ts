@@ -209,7 +209,7 @@ ${choice(
 )}
 <fieldset><legend>Different amounts <span class="optional">only if you chose "Differently"</span></legend>
 <p class="hint">Together with the expenses, they must add up to the total. Everyone will see how this differs from the agreement.</p>
-${participants.map((id) => field({ name: PAYOUT + id, label: html`${person(me, id)} receives, in ${currency}`, values, decimal: true }))}</fieldset>
+${participants.map((id) => field({ name: PAYOUT + id, label: html`${person(me, id)} receives, in ${currency}`, conditional: true, values, decimal: true }))}</fieldset>
 ${field({ name: "rationale", label: "Explanation", values, rows: 3, max: 4000, hint: "Important if the split differs" })}
 ${field({ name: "paymentReferences", label: "Payment references", values, rows: 2, hint: "One per line, if a payment was made elsewhere. Nobody checks them, and they prove nothing." })}`,
     extra: {

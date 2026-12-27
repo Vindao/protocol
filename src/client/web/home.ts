@@ -55,7 +55,7 @@ ${cards(
 <section><h2>Work in progress</h2>
 ${cards(
   agreements.filter((view) => view.status === "active").map((view) => agreementCard(context, view)),
-  "No agreement without a settlement.",
+  "No agreement is waiting for a settlement.",
 )}</section>
 <section><h2>New from others</h2>
 ${cards(

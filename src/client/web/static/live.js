@@ -40,6 +40,9 @@ async function refresh() {
   written = false;
   showCopyButtons();
   announce("Updated with new activity.");
+  setTimeout(() => {
+    if (notice.textContent === "Updated with new activity.") notice.replaceChildren();
+  }, 8000);
 }
 
 async function poll() {

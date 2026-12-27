@@ -42,6 +42,8 @@ interface Field {
   values: URLSearchParams;
   hint?: Content;
   required?: boolean;
+  /** Set when the surrounding text explains when to fill this in. */
+  conditional?: boolean;
   rows?: number;
   max?: number;
   type?: "text" | "date" | "number";
@@ -54,6 +56,7 @@ export function field({
   values,
   hint,
   required = false,
+  conditional = false,
   rows,
   max,
   type = "text",
@@ -64,7 +67,7 @@ export function field({
     required && html` required`
   }${max !== undefined && html` maxlength="${max}"`}`;
   return html`<div class="field">
-<label for="${name}">${label}${!required && html` <span class="optional">optional</span>`}</label>
+<label for="${name}">${label}${!required && !conditional && html` <span class="optional">optional</span>`}</label>
 ${hint !== undefined && html`<p class="hint" id="${name}-hint">${hint}</p>`}
 ${
   rows === undefined

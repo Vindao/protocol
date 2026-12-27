@@ -241,6 +241,7 @@ export function newAgreement(context: Context): WebReply {
       label: person(me, id),
       values: from,
       type: "number",
+      conditional: true,
     });
 
   return signingFlow(context, {
