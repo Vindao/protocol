@@ -44,14 +44,14 @@ export function page(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${waiting > 0 && `(${waiting}) `}${title} – Handslag</title>
+<title>${waiting > 0 && `(${waiting}) `}${title} – Vindao</title>
 <link rel="stylesheet" href="${base}/style.css">
 <script src="${base}/live.js" defer></script>
 </head>
 <body data-base="${base}" data-version="${app.version()}" data-live="${live ? "yes" : "no"}">
 <a class="skip" href="#main">Skip to content</a>
 <header>
-<p class="brand">Handslag <span>prototype, not for real money</span></p>
+<p class="brand">Vindao <span>prototype, not for real money</span></p>
 ${
   me &&
   html`<nav aria-label="Main"><ul>${NAVIGATION.map(

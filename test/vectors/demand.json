@@ -1,11 +1,11 @@
 {
   "comment": "Interoperability vector. The private key is public test data: never use it for a real identity.",
   "testOnlyPrivateKey": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIDq0p2EslMrDPWckWGEicrqoxJE8pGK1ZNfCoh9B+/dn\n-----END PRIVATE KEY-----\n",
-  "signingInput": "handslag-object\n{\"author\":\"did:key:z6MkjqgRjbF1ht2vW731aZ6p1wzudzZLP1tQSLJfkG9AuShm\",\"body\":{\"budget\":{\"amountMinor\":50000,\"currency\":\"EUR\"},\"description\":\"Translate a guide – 10 pages\",\"desiredOutcome\":\"A German text\"},\"createdAt\":\"2026-01-02T03:04:05.678Z\",\"protocol\":\"handslag/0.1\",\"type\":\"demand\"}",
+  "signingInput": "vindao-object\n{\"author\":\"did:key:z6MkjqgRjbF1ht2vW731aZ6p1wzudzZLP1tQSLJfkG9AuShm\",\"body\":{\"budget\":{\"amountMinor\":50000,\"currency\":\"EUR\"},\"description\":\"Translate a guide – 10 pages\",\"desiredOutcome\":\"A German text\"},\"createdAt\":\"2026-01-02T03:04:05.678Z\",\"protocol\":\"vindao/0.1\",\"type\":\"demand\"}",
   "object": {
-    "protocol": "handslag/0.1",
+    "protocol": "vindao/0.1",
     "type": "demand",
-    "id": "sha256:3890ae2de49644b11d9fc273cc134f7109e6ed1201559927e44d5b7f73b32526",
+    "id": "sha256:2750bc3e149c852350e1cbd6ce23821a0f83f17996abc1a865d2a34d502cebb8",
     "author": "did:key:z6MkjqgRjbF1ht2vW731aZ6p1wzudzZLP1tQSLJfkG9AuShm",
     "createdAt": "2026-01-02T03:04:05.678Z",
     "body": {
@@ -16,6 +16,6 @@
         "currency": "EUR"
       }
     },
-    "signature": "Rvdw8ob5RSXlShmQKMk-i5BsHjcxkKhTnwAQmF7xIDPT75_pK_IDHc182sipc7RQeH2rFUZMn4O70fYOIecZDw"
+    "signature": "ukVLhgqWABQs1uouXncEM2_oDgnqEY-vwio2Iy7JpXv8G8Qr8SurseZ57m3X1WSnc87vnvwcBNvgdwT8aE8fCQ"
   }
 }

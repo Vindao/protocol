@@ -1,6 +1,7 @@
 # Threat model
 
-Handslag is a prototype for people who know each other and use synthetic data. It has not been audited.
+Vindao is a prototype for people who know each other. It has not been audited. A small first group may use it for
+real work under the conditions in [decision 14](decisions/0014-first-group.md).
 
 ## What is protected
 
@@ -26,11 +27,13 @@ Handslag is a prototype for people who know each other and use synthetic data. I
 **Identity and keys**
 
 - Keys are stored unencrypted. Malware or a copied backup means full impersonation.
-- Whoever has the interface's link can act as you until Handslag stops. It is printed in the terminal and may
+- Whoever has the interface's link can act as you until Vindao stops. It is printed in the terminal and may
   remain in browser history. Other programs running under your account can already read your keys.
 - Browser extensions with access to the page can read and change everything in the interface.
 - The interface has no timeout and no lock. Anyone at your unlocked computer can use an open session.
 - There is no recovery, rotation or revocation.
+- There is no delegation. An AI agent or program that holds your key has your full authority.
+- Nothing shows whether an identity belongs to a person or an AI agent.
 - Anyone can create any number of identities and choose any display name. Verify a `did:key` through
   another channel before relying on it.
 
@@ -39,6 +42,7 @@ Handslag is a prototype for people who know each other and use synthetic data. I
 - Demands and offers are public to every peer and are passed on. Closing one does not delete it, and
   deletion cannot be enforced. This has consequences for data protection law that need advice before real
   personal data is used.
+- Text in demands and offers is published as written. Do not include a home address or precise location.
 - One identity key signs everything, so a person's activity can be linked.
 - Peers see your IP address, peer id and identity. Any peer that can reach your node can connect to it.
 - Participants can disclose an agreement to anyone, with signatures that prove its authenticity.
@@ -68,7 +72,7 @@ Handslag is a prototype for people who know each other and use synthetic data. I
   move only between participants.
 - **Listening publicly** exposes the node to all the availability risks above. Do not do it yet.
 
-## Before inviting real participants
+## Before inviting people outside a small known group
 
 Encrypted keys with rotation and recovery, rate limits and quotas, peer allow and block lists, a data
 protection review, a private channel for security reports, and an independent security review.

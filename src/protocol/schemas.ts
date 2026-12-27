@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const PROTOCOL_VERSION = "handslag/0.1";
+export const PROTOCOL_VERSION = "vindao/0.1";
 /** Largest accepted object, measured as canonical UTF-8 bytes. */
 export const MAX_OBJECT_BYTES = 64 * 1024;
 

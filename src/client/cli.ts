@@ -9,9 +9,9 @@ import * as format from "./format.ts";
 import { Participant } from "./participant.ts";
 import { initWorkspace, openWorkspace, resolveHome, type Workspace } from "./workspace.ts";
 
-const HELP = `handslag: decentralised economic coordination (prototype, do not use with real money)
+const HELP = `vindao: decentralised economic coordination (prototype, do not use with real money)
 
-Usage: handslag <command> [options]
+Usage: vindao <command> [options]
 
 Start here
   web [--port <n>] [--listen <multiaddr>]...
@@ -48,7 +48,7 @@ Collaborate
 <id> may be shortened to any unique prefix. Amounts are integers in minor units (cents).
 
 Global options
-  --home <directory>   Defaults to $HANDSLAG_HOME or ~/.handslag
+  --home <directory>   Defaults to $VINDAO_HOME or ~/.vindao
   --json               Machine-readable output
 `;
 

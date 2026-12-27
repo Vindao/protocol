@@ -1,11 +1,11 @@
-# Handslag
+# Vindao
 
-An open, peer-to-peer protocol that connects what people need with what people can do. Participants
+An open, peer-to-peer protocol that connects what people need with what others can do or provide. Participants
 publish demands and offers, form agreements, and record how they share the value they create. There is
 no central server, account registry, token or mandatory fee.
 
-**Status: prototype.** It works between directly connected peers. It is not ready for real
-participants, real money or sensitive data. Read the [threat model](docs/THREAT_MODEL.md) first.
+**Status: prototype.** It works between directly connected peers. It is meant for small groups who know each
+other, see [decision 14](docs/decisions/0014-first-group.md), and not for strangers or sensitive data. Read the [threat model](docs/THREAT_MODEL.md) first.
 
 ## Install
 
@@ -39,8 +39,8 @@ To try both sides on one computer, start one interface per person in two termina
 its own window:
 
 ```sh
-npm start -- --home .handslag/alice
-npm start -- --home .handslag/bob
+npm start -- --home .vindao/alice
+npm start -- --home .vindao/bob
 ```
 
 On one side, copy the address from **People**. On the other, paste it under **Add someone**. By default the
@@ -53,8 +53,8 @@ first.
 The interface and the commands can be used side by side. Use three terminals in this directory. Define these helpers in each one:
 
 ```sh
-alice() { node src/client/cli.ts --home .handslag/alice "$@"; }
-bob()   { node src/client/cli.ts --home .handslag/bob "$@"; }
+alice() { node src/client/cli.ts --home .vindao/alice "$@"; }
+bob()   { node src/client/cli.ts --home .vindao/bob "$@"; }
 ```
 
 1. In terminal 1, create Alice and start her node. It prints an address.
@@ -116,13 +116,13 @@ owner-only permissions, it cannot be recovered or revoked, and anyone who copies
 
 ## Documentation
 
+- [Vision](docs/VISION.md): purpose, principles and untested assumptions
 - [Protocol](docs/PROTOCOL.md): objects, signatures and synchronisation
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
 - [Threat model](docs/THREAT_MODEL.md): what is and is not protected
-- [Roadmap](docs/ROADMAP.md)
+- [Roadmap](docs/ROADMAP.md) and [missions](docs/missions/): projects that could be coordinated through Vindao
 - [Contributing](CONTRIBUTING.md) and [instructions for AI agents](AGENTS.md)
 
 ## License
 
-[MIT](LICENSE) for now, as a placeholder. The [license decision](docs/decisions/0007-license.md) is open and
-must be made before the project is distributed in any form.
+[MIT](LICENSE), see [decision 7](docs/decisions/0007-license.md).

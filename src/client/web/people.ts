@@ -33,7 +33,7 @@ export function people(context: Context): WebReply {
       }
     } catch {
       error =
-        "This is not a complete Handslag address. It starts with a slash and ends in /p2p/ and a long code.";
+        "This is not a complete Vindao address. It starts with a slash and ends in /p2p/ and a long code.";
     }
     if (error === undefined) {
       store.addPeer(address);
@@ -62,10 +62,10 @@ ${addresses.map(
 ${
   onlyHere &&
   warning(
-    "This address works only for another Handslag on this same computer. To reach other computers, Handslag must be started with the --listen option. Read the threat model first.",
+    "This address works only for another Vindao on this same computer. To reach other computers, Vindao must be started with the --listen option. Read the threat model first.",
   )
 }
-${!app.listen && html`<p class="hint">The address changes when you restart Handslag. Then share the new one.</p>`}
+${!app.listen && html`<p class="hint">The address changes when you restart Vindao. Then share the new one.</p>`}
 <h3>Your identity</h3>
 <p>Others can compare this with what they see, for example over the phone, to be sure it is you.</p>
 <p class="copyable"><code id="identity">${me.identity.id}</code> <button type="button" class="secondary" data-copy="identity" hidden>Copy</button></p>
@@ -84,7 +84,7 @@ ${cards(
   "Nobody yet. Add an address, or give someone yours.",
 )}</section>
 <section><h2>Saved addresses</h2>
-<p class="hint">Handslag keeps trying to connect to these. Removing one does not end a connection that is already open.</p>
+<p class="hint">Vindao keeps trying to connect to these. Removing one does not end a connection that is already open.</p>
 ${cards(
   store.peers().map((address) => {
     const { peerId } = parsePeerAddress(address);

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { safe } from "../src/client/format.ts";
 
-const root = mkdtempSync(join(tmpdir(), "handslag-cli-"));
+const root = mkdtempSync(join(tmpdir(), "vindao-cli-"));
 after(() => rmSync(root, { recursive: true, force: true }));
 const CLI = join(import.meta.dirname, "../src/client/cli.ts");
 const run = (home: string, ...args: string[]) =>

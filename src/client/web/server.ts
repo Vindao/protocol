@@ -106,7 +106,7 @@ export async function startWebServer(
         throw new Refusal(403, "This link is not valid.");
       response.setHeader(
         "Set-Cookie",
-        `handslag=${cookieToken}; Path=${base}/; HttpOnly; SameSite=Strict`,
+        `vindao=${cookieToken}; Path=${base}/; HttpOnly; SameSite=Strict`,
       );
       return redirect(response, `${base}/`);
     }
@@ -167,8 +167,8 @@ const cookies = (request: IncomingMessage): string[] =>
   (request.headers.cookie ?? "")
     .split(";")
     .map((cookie) => cookie.trim())
-    .filter((cookie) => cookie.startsWith("handslag="))
-    .map((cookie) => cookie.slice("handslag=".length));
+    .filter((cookie) => cookie.startsWith("vindao="))
+    .map((cookie) => cookie.slice("vindao=".length));
 
 async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
   const type = request.headers["content-type"]?.split(";")[0]?.trim();
@@ -199,8 +199,8 @@ const refusalPage = (status: number, message: string) => html`<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Handslag</title>
+<title>Vindao</title>
 <h1>${status === 500 ? "Something went wrong" : "Request refused"}</h1>
-<p>${status === 500 ? "Nothing more is known here. The window that runs Handslag shows details." : message}</p>
-<p>To continue, open the link shown in the window that runs Handslag. A link stops working when Handslag is restarted.</p>
+<p>${status === 500 ? "Nothing more is known here. The window that runs Vindao shows details." : message}</p>
+<p>To continue, open the link shown in the window that runs Vindao. A link stops working when Vindao is restarted.</p>
 </html>`;

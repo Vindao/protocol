@@ -6,7 +6,7 @@ Accepted, 2026-12-27
 understand what they sign. Any website can send requests to localhost, and other programs may run servers
 there too.
 
-**Decision.** `handslag web` runs the node and an HTTP server in one process. The server renders HTML with
+**Decision.** `vindao web` runs the node and an HTTP server in one process. The server renders HTML with
 plain forms, one stylesheet and one small script for live updates. There are no new dependencies.
 
 - It listens on `127.0.0.1` only and checks `Host` on every request and `Origin` on every form.

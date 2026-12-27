@@ -31,7 +31,7 @@ export async function runWeb(
     log(
       "web",
       { url: server.url },
-      `Handslag is running. Open this link in your browser:\n\n  ${server.url}\n\nKeep the link to yourself: it lets anyone on this computer act as you.\nKeep this window open. Press Ctrl+C to stop.`,
+      `Vindao is running. Open this link in your browser:\n\n  ${server.url}\n\nKeep the link to yourself: it lets anyone on this computer act as you.\nKeep this window open. Press Ctrl+C to stop.`,
     );
     await interrupted();
     await server.stop();

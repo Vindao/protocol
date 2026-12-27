@@ -15,7 +15,7 @@ export interface Workspace {
 }
 
 export const resolveHome = (home?: string): string =>
-  resolve(home ?? process.env.HANDSLAG_HOME ?? join(homedir(), ".handslag"));
+  resolve(home ?? process.env.VINDAO_HOME ?? join(homedir(), ".vindao"));
 
 const identityFile = (home: string) => join(home, "identity.key");
 const transportFile = (home: string) => join(home, "transport.key");
@@ -42,7 +42,7 @@ export function openWorkspace(home: string): Workspace {
     throw new Error(`no identity in ${home}. Run "init" first.`);
   }
   const identity = importIdentity(readFileSync(identityFile(home), "utf8"));
-  const store = new SqliteStore(join(home, "handslag.sqlite"));
+  const store = new SqliteStore(join(home, "vindao.sqlite"));
   return {
     home,
     identity,

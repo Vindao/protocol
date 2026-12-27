@@ -1,5 +1,5 @@
 {
-  "name": "handslag",
+  "name": "vindao",
   "version": "0.1.0",
   "description": "Decentralised peer-to-peer economic coordination protocol: reference implementation",
   "private": true,
@@ -9,11 +9,11 @@
     "node": ">=24"
   },
   "bin": {
-    "handslag": "dist/client/cli.js"
+    "vindao": "dist/client/cli.js"
   },
   "scripts": {
     "start": "node src/client/cli.ts web",
-    "handslag": "node src/client/cli.ts",
+    "vindao": "node src/client/cli.ts",
     "demo": "node scripts/demo.ts",
     "schemas": "node scripts/generate-schemas.ts",
     "build": "tsc -p tsconfig.build.json && node -e \"fs.cpSync('src/client/web/static', 'dist/client/web/static', { recursive: true })\"",

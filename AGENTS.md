@@ -1,7 +1,8 @@
 # Instructions for contributors, human and AI
 
 Read [ARCHITECTURE](docs/ARCHITECTURE.md) before changing code and [PROTOCOL](docs/PROTOCOL.md) before
-changing anything a peer can observe.
+changing anything a peer can observe. [VISION](docs/VISION.md) explains the purpose and marks what is confirmed,
+proposed or only a hypothesis. Keep that distinction in documentation.
 
 ## Commands
 
@@ -25,6 +26,9 @@ properties) and import with the `.ts` extension.
 - Agreements, contributions, settlements and decisions only go to their participants.
 - Text from peers passes through `safe()` before it is printed.
 - Do not define fairness in the protocol. Add a new distribution mechanism instead.
+- Nothing approves an agreement or settlement without an explicit decision by the principal it binds. Do not
+  automate approvals, see [decision 10](docs/decisions/0010-agents-and-principals.md).
+- The specification, schemas and test vectors must suffice to implement the protocol in another language.
 - A changed object format needs a new protocol version. A changed mechanism needs a new mechanism
   version. Never edit `test/vectors/` to make a test pass within the same version.
 
@@ -34,5 +38,10 @@ The non-goals in the [roadmap](docs/ROADMAP.md) are deliberate. Do not add token
 processing, custody, central registries, reputation scores or AI matching without an accepted decision
 record. Prefer the smallest change that works, and justify every new dependency.
 
-Do not publish the repository, a package or a release until
-[decision 7](docs/decisions/0007-license.md) on the license is resolved.
+Prioritise what the [first economic cycle](docs/ROADMAP.md#phase-2-the-first-economic-cycle-in-progress) needs. Do not implement
+delegation or features for physical goods yet. Projects coordinated through Vindao, such as those in
+`docs/missions/`, keep their code and business logic outside this repository.
+
+Do not publish the repository, a package or a release without the maintainer's explicit request.
+
+The name in protocol identifiers is frozen once real objects exist, see [decision 13](docs/decisions/0013-name.md).

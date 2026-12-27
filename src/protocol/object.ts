@@ -11,7 +11,7 @@ export class InvalidObjectError extends Error {
 export function signingBytes(object: Omit<ProtocolObject, "id" | "signature">): Uint8Array {
   const { protocol, type, author, createdAt, body } = object;
   return new TextEncoder().encode(
-    `handslag-object\n${canonicalize({ protocol, type, author, createdAt, body })}`,
+    `vindao-object\n${canonicalize({ protocol, type, author, createdAt, body })}`,
   );
 }
 

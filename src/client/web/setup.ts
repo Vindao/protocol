@@ -43,9 +43,9 @@ export async function setup(context: SetupContext): Promise<WebReply> {
     });
   return page(
     context,
-    { title: "Welcome to Handslag", status: error === undefined ? 200 : 422 },
+    { title: "Welcome to Vindao", status: error === undefined ? 200 : 422 },
     problem(error),
-    html`<p>Handslag helps people agree on work and on how to share what it brings in, without a company in between. To take part you need an identity: a secret key, kept in a file on this computer, that signs what you agree to.</p>
+    html`<p>Vindao helps people agree on work and on how to share what it brings in, without a company in between. To take part you need an identity: a secret key, kept in a file on this computer, that signs what you agree to.</p>
 <section class="document"><h2>I am new here</h2>
 <form method="post" action="${session.base}/setup">${formToken(context)}<input type="hidden" name="mode" value="create">
 ${nameField("create")}
@@ -53,7 +53,7 @@ ${nameField("create")}
 <details${mode === "load" && html` open`}><summary>I already have a key file</summary>
 <form method="post" action="${session.base}/setup">${formToken(context)}<input type="hidden" name="mode" value="load">
 <div class="field"><label for="keyFile">Where is the key file?</label>
-<p class="hint" id="keyFile-hint">The full path on this computer, for example ${join(homedir(), "backup", "identity.key")}. Handslag reads the file itself, so the key never passes through your browser.</p>
+<p class="hint" id="keyFile-hint">The full path on this computer, for example ${join(homedir(), "backup", "identity.key")}. Vindao reads the file itself, so the key never passes through your browser.</p>
 <input id="keyFile" name="keyFile" value="${mode === "load" && (values.get("keyFile") ?? "")}" aria-describedby="keyFile-hint" required autocomplete="off"></div>
 <div class="field"><label for="loadName">Your name <span class="optional">optional</span></label>
 <p class="hint" id="loadName-hint">Enter it again if you used one before. The newest entry applies.</p>
@@ -74,7 +74,7 @@ function readKey(typed: string): string {
     return pem;
   } catch {
     throw new Error(
-      "There is no usable Handslag key at that path. Check the path and that the file is your identity.key.",
+      "There is no usable Vindao key at that path. Check the path and that the file is your identity.key.",
     );
   }
 }

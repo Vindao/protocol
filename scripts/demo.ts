@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CLI = join(import.meta.dirname, "../src/client/cli.ts");
-const root = mkdtempSync(join(tmpdir(), "handslag-demo-"));
+const root = mkdtempSync(join(tmpdir(), "vindao-demo-"));
 const running = new Set<ChildProcess>();
 
 type Name = "alice" | "bob";
@@ -16,8 +16,8 @@ const home = (name: Name) => join(root, name);
 const step = (title: string) => console.log(`\n== ${title}`);
 
 /** Runs a command as one participant and shows it the way a person would type it. */
-function handslag(name: Name, ...args: string[]) {
-  console.log(`${name}$ handslag ${args.map((a) => (/[\s=:]/.test(a) ? `"${a}"` : a)).join(" ")}`);
+function vindao(name: Name, ...args: string[]) {
+  console.log(`${name}$ vindao ${args.map((a) => (/[\s=:]/.test(a) ? `"${a}"` : a)).join(" ")}`);
   const run = (extra: string[]) =>
     execFileSync(process.execPath, [CLI, "--home", home(name), ...extra, ...args], {
       encoding: "utf8",
@@ -26,7 +26,7 @@ function handslag(name: Name, ...args: string[]) {
 }
 
 function show(name: Name, ...args: string[]): void {
-  console.log(`${name}$ handslag ${args.join(" ")}`);
+  console.log(`${name}$ vindao ${args.join(" ")}`);
   console.log(
     execFileSync(process.execPath, [CLI, "--home", home(name), ...args], { encoding: "utf8" }),
   );
@@ -76,14 +76,14 @@ const status = (expected: string) => (view: { status: string }) => view.status =
 
 async function demo(): Promise<void> {
   step("Two identities with separate storage");
-  handslag("alice", "init", "--name", "Alice");
-  handslag("bob", "init", "--name", "Bob");
+  vindao("alice", "init", "--name", "Alice");
+  vindao("bob", "init", "--name", "Bob");
   const alice = await startNode("alice");
   let bob = await startNode("bob");
-  handslag("bob", "peer", "add", alice.address);
+  vindao("bob", "peer", "add", alice.address);
 
   step("Alice publishes a demand, Bob receives it directly");
-  const demand = handslag(
+  const demand = vindao(
     "alice",
     ...["demand", "create", "--description", "Translate a 10-page guide into German"],
     ...["--outcome", "A reviewed German text", "--budget", "50000", "--currency", "EUR"],
@@ -92,12 +92,12 @@ async function demo(): Promise<void> {
   show("bob", "demand", "list");
 
   step("Bob publishes an offer, Alice receives it");
-  const offer = handslag("bob", "offer", "create", "--capability", "German translation");
+  const offer = vindao("bob", "offer", "create", "--capability", "German translation");
   await eventually("alice", ["offer", "list"], has(offer.id));
   show("alice", "offer", "list");
 
   step("Alice proposes an agreement and both approve it");
-  const agreement = handslag(
+  const agreement = vindao(
     "alice",
     ...["agreement", "propose", "--demand", demand.id, "--offer", offer.id],
     ...["--scope", "Translate and review the guide", "--outcome", "A reviewed German text"],
@@ -106,17 +106,17 @@ async function demo(): Promise<void> {
   await eventually("bob", ["agreement", "list"], (views: { agreement: { id: string } }[]) =>
     views.some((view) => view.agreement.id === agreement.id),
   );
-  handslag("alice", "agreement", "approve", agreement.id);
-  handslag("bob", "agreement", "approve", agreement.id);
+  vindao("alice", "agreement", "approve", agreement.id);
+  vindao("bob", "agreement", "approve", agreement.id);
   await eventually("alice", ["agreement", "show", agreement.id], status("active"));
   await eventually("bob", ["agreement", "show", agreement.id], status("active"));
 
   step("Bob documents a contribution and proposes a settlement using the agreed split");
-  handslag(
+  vindao(
     "bob",
     ...["contribution", "add", "--agreement", agreement.id, "--description", "Translated 10 pages"],
   );
-  const settlement = handslag(
+  const settlement = vindao(
     "bob",
     ...["settlement", "propose", "--agreement", agreement.id, "--revenue", "50000"],
     ...["--expense", "me:2000:Proofreading software"],
@@ -124,14 +124,14 @@ async function demo(): Promise<void> {
   await eventually("alice", ["settlement", "list"], (views: { settlement: { id: string } }[]) =>
     views.some((view) => view.settlement.id === settlement.id),
   );
-  handslag("alice", "settlement", "approve", settlement.id);
-  handslag("bob", "settlement", "approve", settlement.id);
+  vindao("alice", "settlement", "approve", settlement.id);
+  vindao("bob", "settlement", "approve", settlement.id);
   await eventually("alice", ["settlement", "show", settlement.id], status("final"));
   await eventually("bob", ["settlement", "show", settlement.id], status("final"));
 
   step("Bob's node restarts with its state intact and catches up on what it missed");
   await bob.stop();
-  const missed = handslag(
+  const missed = vindao(
     "alice",
     ...["demand", "create", "--description", "Design a poster", "--outcome", "A printable file"],
   );

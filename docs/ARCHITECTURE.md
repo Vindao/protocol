@@ -24,10 +24,10 @@ The CLI and the node share only the database. Commands therefore also work while
 
 ## The web interface
 
-`handslag web` runs the node and an HTTP server for one local person in one process. The code is in
+`vindao web` runs the node and an HTTP server for one local person in one process. The code is in
 `src/client/web/`:
 
-- `server.ts` handles HTTP and access, and knows nothing about Handslag. `routes.ts` maps paths to pages.
+- `server.ts` handles HTTP and access, and knows nothing about Vindao. `routes.ts` maps paths to pages.
 - `app.ts` holds the running node. It is empty until an identity exists, so first run happens in the browser.
 - Pages are HTML rendered on the server. The `html` tag in `html.ts` escapes every value and replaces control
   characters. There is no JSON API and no protocol rule in the browser.
@@ -56,6 +56,8 @@ because it shows some currencies with other decimals. Unknown currencies stay in
 - **Transport:** carry signed objects and call `Ledger.ingest`. Use `Ledger.shareableWith` to choose what
   to send, and only after authenticating the peer's identity.
 - **User interface:** build on `Participant` and the views, as the CLI and the web interface do.
+
+Projects coordinated through Vindao are not extensions of it. Their code belongs in their own repositories.
 
 ## Known scaling limits
 

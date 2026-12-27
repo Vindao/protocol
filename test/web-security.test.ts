@@ -8,7 +8,7 @@ import { signObject } from "../src/identity/index.ts";
 import { openInterface, send } from "./helpers/browser.ts";
 import { person } from "./helpers/people.ts";
 
-const root = mkdtempSync(join(tmpdir(), "handslag-web-"));
+const root = mkdtempSync(join(tmpdir(), "vindao-web-"));
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
@@ -62,7 +62,7 @@ test("pages need the session cookie, the secret path and a valid link", async ()
   const status = async (url: string, headers = {}) => (await send(url, { headers })).status;
   const page = `${ui.origin}${ui.base}/`;
   assert.equal(await status(page), 403);
-  assert.equal(await status(page, { cookie: "handslag=guess" }), 403);
+  assert.equal(await status(page, { cookie: "vindao=guess" }), 403);
   assert.equal(await status(`${ui.origin}${ui.base}/version`), 403);
   assert.equal(await status(`${ui.origin}/`, { cookie: ui.cookie }), 403);
   assert.equal(await status(`${page}open`), 403);
@@ -261,7 +261,7 @@ test("the private key never reaches the browser, and a wrong key path reveals no
   for (const path of [wrong, root, join(root, "missing"), "/dev/zero"]) {
     const answer = await second.submit("Use this key", { keyFile: path });
     assert.equal(answer.status, 422);
-    assert.match(answer.body, /no usable Handslag key/);
+    assert.match(answer.body, /no usable Vindao key/);
     assert.doesNotMatch(answer.body, /diary/);
   }
   const loaded = await second.submit("Use this key", { keyFile: join(original, "identity.key") });

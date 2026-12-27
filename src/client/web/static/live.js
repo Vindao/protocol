@@ -49,7 +49,7 @@ async function poll() {
   try {
     const response = await fetch(`${base}/version`);
     if (!response.ok) {
-      announce("This session has ended. Open the new link shown in the window that runs Handslag.");
+      announce("This session has ended. Open the new link shown in the window that runs Vindao.");
       return;
     }
     const version = await response.text();
@@ -63,7 +63,7 @@ async function poll() {
       }
     }
   } catch {
-    announce("Handslag is not running. Start it again and open the new link it prints.");
+    announce("Vindao is not running. Start it again and open the new link it prints.");
   }
   setTimeout(poll, POLL_MS);
 }

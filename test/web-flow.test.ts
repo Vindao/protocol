@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, afterEach, test } from "node:test";
 import { openInterface } from "./helpers/browser.ts";
 
-const root = mkdtempSync(join(tmpdir(), "handslag-flow-"));
+const root = mkdtempSync(join(tmpdir(), "vindao-flow-"));
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
@@ -19,7 +19,7 @@ let count = 0;
 async function arrive(name: string): Promise<Interface> {
   const ui = await openInterface(join(root, `${name}-${++count}`));
   cleanups.push(ui.stop);
-  assert.match((await ui.visit("/")).body, /Welcome to Handslag/);
+  assert.match((await ui.visit("/")).body, /Welcome to Vindao/);
   await ui.submit("Create my identity", { displayName: name });
   assert.match(ui.page(), /Back up your key/);
   // Nothing else is available until the warning has been confirmed.
@@ -209,8 +209,8 @@ test("mistakes in an address are explained", async () => {
   const ui = await arrive("Alice");
   const [, own = ""] = /<code id="address-0">([^<]+)</.exec((await ui.visit("/people")).body) ?? [];
   for (const [address, message] of [
-    ["", /not a complete Handslag address/],
-    ["hello", /not a complete Handslag address/],
+    ["", /not a complete Vindao address/],
+    ["hello", /not a complete Vindao address/],
     [own, /your own address/],
   ] as const) {
     const answer = await ui.submit("Add and connect", { address });

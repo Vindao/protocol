@@ -1,11 +1,11 @@
 {
-  "title": "handslag/0.1 decision",
+  "title": "vindao/0.1 decision",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
     "protocol": {
       "type": "string",
-      "const": "handslag/0.1"
+      "const": "vindao/0.1"
     },
     "type": {
       "type": "string",
