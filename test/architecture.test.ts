@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { test } from "node:test";
 
 const src = join(import.meta.dirname, "../src");
@@ -19,10 +19,16 @@ const allowed: Record<string, string[]> = {
 test("modules only depend on the modules they are allowed to", () => {
   assert.deepEqual(readdirSync(src).sort(), Object.keys(allowed).sort());
   for (const [module, dependencies] of Object.entries(allowed)) {
-    for (const file of readdirSync(join(src, module))) {
-      const source = readFileSync(join(src, module, file), "utf8");
-      for (const [, imported = ""] of source.matchAll(/(?:from |import\()"\.\.\/([^/"]+)\//g)) {
-        assert.ok(dependencies.includes(imported), `${module}/${file} must not import ${imported}`);
+    const files = readdirSync(join(src, module), { recursive: true, encoding: "utf8" });
+    for (const file of files.filter((name) => name.endsWith(".ts"))) {
+      const path = join(src, module, file);
+      const source = readFileSync(path, "utf8");
+      for (const [, target = ""] of source.matchAll(/(?:from |import\()"(\.[^"]+)"/g)) {
+        const [imported = ""] = relative(src, join(dirname(path), target)).split(sep);
+        assert.ok(
+          imported === module || dependencies.includes(imported),
+          `${module}/${file} must not import ${imported}`,
+        );
       }
     }
   }

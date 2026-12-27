@@ -128,3 +128,33 @@ test("mechanisms are replaceable, and nobody approves one their node cannot eval
   bob.decide(agreement.id, "reject");
   assert.equal(agreementView(bob.ledger, agreement.id).status, "rejected");
 });
+
+test("open proposals await a decision until this person has made one", () => {
+  const { alice, bob, agreement } = activeAgreement();
+  assert.deepEqual(alice.awaitingMyDecision(), { agreements: [], settlements: [] });
+  const { id } = bob.proposeSettlement({
+    agreement: agreement.id,
+    revenueMinor: 100,
+    expenses: [],
+  });
+  deliver(bob, alice);
+  assert.deepEqual(
+    alice.awaitingMyDecision().settlements.map((view) => view.settlement.id),
+    [id],
+  );
+  alice.decide(id, "approve");
+  assert.deepEqual(alice.awaitingMyDecision().settlements, []);
+  assert.equal(bob.awaitingMyDecision().settlements.length, 1);
+});
+
+test("a rehearsal applies every check but stores nothing", () => {
+  const { alice, agreement } = activeAgreement();
+  const draft = { agreement: agreement.id, revenueMinor: 100, expenses: [] };
+  const { id, body } = alice.rehearsal().proposeSettlement(draft);
+  assert.equal(alice.ledger.store.get(id), undefined);
+  assert.deepEqual(alice.proposeSettlement(draft).body, body);
+  assert.throws(
+    () => alice.rehearsal().proposeSettlement({ ...draft, distribution: [] }),
+    /malformed/,
+  );
+});

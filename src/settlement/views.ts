@@ -1,5 +1,5 @@
 import { type Approvals, agreementView, approvalsFor, type Ledger } from "../coordination/index.ts";
-import type { Body, ObjectOf } from "../protocol/index.ts";
+import type { Body, ObjectOf, Share } from "../protocol/index.ts";
 import type { MechanismRegistry } from "./distribution.ts";
 
 export interface SettlementView {
@@ -7,6 +7,8 @@ export interface SettlementView {
   /** "final" means everyone approved the record. It is not evidence that money moved. */
   status: "proposed" | "final" | "rejected";
   approvals: Approvals;
+  /** What the agreed split would give for this result. Null if this node cannot compute it. */
+  agreedDistribution: Share[] | null;
   /** Whether the split equals the one agreed up front. Null if this node cannot compute it. */
   matchesAgreement: boolean | null;
   /** The agreed way forward, present once a proposal has been rejected. */
@@ -28,13 +30,20 @@ export function settlementView(
   const approvals = approvalsFor(ledger, id, participants);
   const agreementActive = agreementStatus === "active" || agreementStatus === "settled";
 
+  let agreedDistribution: Share[] | null = null;
   let matchesAgreement: boolean | null = null;
   try {
-    const agreed = mechanisms.distribute(distribution, netMinor(settlement.body), participants);
+    agreedDistribution = mechanisms.distribute(
+      distribution,
+      netMinor(settlement.body),
+      participants,
+    );
     const proposed = new Map(
       settlement.body.distribution.map((share) => [share.participant, share.amountMinor]),
     );
-    matchesAgreement = agreed.every((s) => proposed.get(s.participant) === s.amountMinor);
+    matchesAgreement = agreedDistribution.every(
+      (s) => proposed.get(s.participant) === s.amountMinor,
+    );
   } catch {
     // Unknown mechanism or unusable parameters: leave the comparison undecided.
   }
@@ -49,6 +58,7 @@ export function settlementView(
     settlement,
     status,
     approvals,
+    agreedDistribution,
     matchesAgreement,
     ...(status === "rejected" ? { fallback } : {}),
   };

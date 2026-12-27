@@ -17,6 +17,8 @@ export interface Replica {
 
 export interface SyncResult {
   identity: string;
+  /** The transport peer that proved it controls `identity`. */
+  peerId: string;
   sent: number;
   accepted: number;
   /** Reasons for every object that was not stored, excluding duplicates. */
@@ -78,5 +80,11 @@ export async function exchange(
   // Only a peer that has processed everything confirms, so a finished sync means delivered.
   await send({ done: true });
   doneSchema.parse(await receive());
-  return { identity: remoteIdentity, sent: missing.length, accepted, refused };
+  return {
+    identity: remoteIdentity,
+    peerId: remotePeerId,
+    sent: missing.length,
+    accepted,
+    refused,
+  };
 }

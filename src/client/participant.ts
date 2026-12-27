@@ -1,4 +1,4 @@
-import { agreementView, approvalsFor, type Ledger } from "../coordination/index.ts";
+import { type AgreementView, agreementView, approvalsFor, Ledger } from "../coordination/index.ts";
 import type { Identity } from "../identity/index.ts";
 import type { Body, ObjectOf } from "../protocol/index.ts";
 import {
@@ -7,6 +7,7 @@ import {
   type SettlementView,
   settlementView,
 } from "../settlement/index.ts";
+import type { Store } from "../storage/store.ts";
 
 type SettlementDraft = Omit<Body<"settlement">, "currency" | "distribution"> &
   Partial<Pick<Body<"settlement">, "distribution">>;
@@ -95,6 +96,42 @@ export class Participant {
 
   settlement(id: string): SettlementView {
     return settlementView(this.ledger, this.mechanisms, id);
+  }
+
+  /** Open proposals this person has not decided on yet. */
+  awaitingMyDecision(): { agreements: AgreementView[]; settlements: SettlementView[] } {
+    const { store } = this.ledger;
+    const isMine = (view: AgreementView | SettlementView) =>
+      view.status === "proposed" && view.approvals.pending.includes(this.identity.id);
+    return {
+      agreements: store
+        .list("agreement")
+        .map((object) => agreementView(this.ledger, object.id))
+        .filter(isMine),
+      settlements: store
+        .list("settlement")
+        .map((object) => this.settlement(object.id))
+        .filter(isMine),
+    };
+  }
+
+  /**
+   * The same person with a ledger that stores nothing. Runs every check and returns the exact object
+   * an action would publish, so that it can be reviewed first.
+   */
+  rehearsal(): Participant {
+    const { store, self } = this.ledger;
+    const discarding: Store = {
+      put: () => true,
+      get: (id) => store.get(id),
+      list: (type) => store.list(type),
+      addPeer: () => {},
+      removePeer: () => false,
+      peers: () => store.peers(),
+      externalVersion: () => store.externalVersion(),
+      close: () => {},
+    };
+    return new Participant(this.identity, new Ledger(discarding, self), this.mechanisms);
   }
 
   /** Nobody should sign terms their own node cannot evaluate. */
