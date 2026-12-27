@@ -17,7 +17,10 @@ export const knownPeople = ({ me }: Pick<Context, "me">): string[] => [
 export function people(context: Context): WebReply {
   const { app, me, request, session } = context;
   const { store } = me.ledger;
-  const addresses = app.node?.addresses() ?? [];
+  const all = app.node?.addresses() ?? [];
+  const relayed = all.filter((address) => address.includes("/p2p-circuit"));
+  // The others would only confuse: the relayed address works from everywhere.
+  const addresses = relayed.length > 0 ? relayed : all;
   let error: string | undefined;
   if (request.method === "POST") {
     const address = request.form.get("address")?.trim() ?? "";
@@ -62,10 +65,12 @@ ${addresses.map(
 ${
   onlyHere &&
   warning(
-    "This address works only for another Vindao on this same computer. To reach other computers, Vindao must be started with the --listen option. Read the threat model first.",
+    app.relay
+      ? "Your relay cannot be reached right now, so this address works only on this same computer. Vindao keeps trying, and the right address will appear here."
+      : "This address works only for another Vindao on this same computer. For someone on another computer, Vindao must be started with the --relay option. You can still add the address of someone who uses a relay.",
   )
 }
-${!app.listen && html`<p class="hint">The address changes when you restart Vindao. Then share the new one.</p>`}
+${!app.listen && relayed.length === 0 && html`<p class="hint">The address changes when you restart Vindao. Then share the new one.</p>`}
 <h3>Your identity</h3>
 <p>Others can compare this with what they see, for example over the phone, to be sure it is you.</p>
 <p class="copyable"><code id="identity">${me.identity.id}</code> <button type="button" class="secondary" data-copy="identity" hidden>Copy</button></p>

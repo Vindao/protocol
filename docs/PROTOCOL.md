@@ -133,3 +133,5 @@ Identities, demands, offers and closures may be shared with everyone and are pas
 objects may only be shared with participants of their agreement.
 
 A node syncs after connecting and whenever its state changes. Other transports can carry the same objects.
+
+Peers can also meet through a libp2p circuit relay v2. The exchange is the same, and the relay does not take part.

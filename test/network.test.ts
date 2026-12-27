@@ -14,7 +14,13 @@ import { initWorkspace, openWorkspace, type Workspace } from "../src/client/work
 import { agreementView } from "../src/coordination/index.ts";
 import { generateIdentity, signObject } from "../src/identity/index.ts";
 import { createHello, verifyHello } from "../src/network/hello.ts";
-import { NetworkNode, type Replica, SYNC_PROTOCOL } from "../src/network/index.ts";
+import {
+  generateTransportKey,
+  NetworkNode,
+  type Replica,
+  SYNC_PROTOCOL,
+  startRelay,
+} from "../src/network/index.ts";
 import { agreementBody, demandBody } from "./helpers/people.ts";
 
 const root = mkdtempSync(join(tmpdir(), "vindao-test-"));
@@ -24,7 +30,7 @@ afterEach(async () => {
 });
 after(() => rmSync(root, { recursive: true, force: true }));
 
-async function start(workspace: Workspace, replica: Replica = workspace.ledger) {
+async function start(workspace: Workspace, replica: Replica = workspace.ledger, relay?: string) {
   const { identity, transportKey, store, ledger } = workspace;
   const errors: string[] = [];
   const refused: string[] = [];
@@ -33,6 +39,7 @@ async function start(workspace: Workspace, replica: Replica = workspace.ledger) 
     transportKey,
     replica,
     knownPeers: () => store.peers(),
+    ...(relay ? { relay } : {}),
     syncTimeoutMs: 5_000,
     onError: (message) => errors.push(message),
     onSync: (result) => refused.push(...result.refused),
@@ -190,4 +197,64 @@ test("an unreachable peer is reported and does not stop the node", async () => {
   a.store.addPeer(b.address);
   await a.network.maintain();
   assert.match(a.errors.join(), /cannot reach/);
+});
+
+async function relayFor(allow: string[], key: Uint8Array, listen = "/ip4/127.0.0.1/tcp/0") {
+  const relay = await startRelay({ key, listen: [listen], allow });
+  cleanups.push(relay.stop);
+  return { ...relay, address: relay.addresses()[0] as string };
+}
+
+const transportId = (address: string) => address.split("/p2p/").at(-1) as string;
+
+test("two people meet through a relay, which can restart and learns nothing", async () => {
+  const workspace = await initWorkspace(join(root, `relayed-${Date.now()}`));
+  const known = await start(workspace);
+  const id = transportId(known.address);
+  await known.stop();
+
+  const key = await generateTransportKey();
+  const relay = await relayFor([id], key);
+  const a = await start(openWorkspace(workspace.home), undefined, relay.address);
+  await a.network.maintain();
+  const address = a.network.addresses()[0] as string;
+  assert.equal(address, `${relay.address}/p2p-circuit/p2p/${id}`);
+
+  const b = await create("b");
+  const demand = a.me.createDemand(demandBody);
+  b.store.addPeer(address);
+  await b.network.maintain();
+  assert.deepEqual(b.store.get(demand.id), demand);
+  assert.deepEqual(b.network.connectedPeers(), [id], "the relay does not count as a peer");
+
+  await relay.stop();
+  await eventually(
+    () => a.network.connectedPeers().length + b.network.connectedPeers().length === 0,
+    "both notice that the relay is gone",
+  );
+  await a.network.maintain();
+  assert.match(a.errors.join(), /cannot use relay/);
+  assert.ok(!a.network.addresses().join().includes("p2p-circuit"), "no address that cannot work");
+
+  await relayFor([id], key, relay.address.split("/p2p/")[0]);
+  const missed = b.me.createOffer({ capabilities: ["Translation"] });
+  await a.network.maintain();
+  await b.network.maintain();
+  assert.deepEqual(a.store.get(missed.id), missed);
+  assert.deepEqual(b.errors, []);
+});
+
+test("a relay forwards only to people it was told to", async () => {
+  const relay = await relayFor(
+    [transportId((await create("known")).address)],
+    await generateTransportKey(),
+  );
+  const stranger = await start(
+    await initWorkspace(join(root, `stranger-${Date.now()}`)),
+    undefined,
+    relay.address,
+  );
+  await stranger.network.maintain();
+  assert.match(stranger.errors.join(), /cannot use relay/);
+  assert.ok(!stranger.network.addresses().join().includes("p2p-circuit"));
 });

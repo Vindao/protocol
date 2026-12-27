@@ -11,7 +11,8 @@ workflow first. The remaining protections are required before anyone outside suc
 
 The group keeps to a few habits instead:
 
-- Connect only to each other, over a home network or a private VPN. Do not expose a node to the internet.
+- Connect only to each other, over a home network, a private VPN or the relay from
+  [decision 15](0015-relay.md). Do not open a port to the internet, and share relay addresses only in the group.
 - Each person runs their own node, signs for themselves and backs up `identity.key`.
 - Compare identities once over another channel, for example by phone.
 - Write nothing confidential in demands and offers, including details of client work. They are passed on to

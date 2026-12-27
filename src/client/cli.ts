@@ -14,15 +14,20 @@ const HELP = `vindao: decentralised economic coordination (prototype, do not use
 Usage: vindao <command> [options]
 
 Start here
-  web [--port <n>] [--listen <multiaddr>]...
+  web [--port <n>] [--listen <multiaddr>]... [--relay <multiaddr>]
                                           Run your node with an interface in your browser
 
 Setup
   init [--name <display name>] [--import <key.pem>]
   whoami
-  node [--listen <multiaddr>]...          Run your node. Default ${DEFAULT_LISTEN_ADDRESS}
+  node [--listen <multiaddr>]... [--relay <multiaddr>]
+                                          Run your node. Default ${DEFAULT_LISTEN_ADDRESS}
+                                          --relay (or $VINDAO_RELAY) lets others reach it
+                                          from other networks
   peer add|remove <multiaddr>             Address as printed by the other node
   peer list
+  relay --allow <address or peer id>... [--listen <multiaddr>]...
+                                          Forward connections to these people. Needs no identity
 
 Discover
   demand create --description <text> --outcome <text>
@@ -61,6 +66,8 @@ const options = {
   name: text,
   import: text,
   listen: many,
+  relay: text,
+  allow: many,
   port: text,
   description: text,
   outcome: text,
@@ -105,11 +112,21 @@ async function main(args: string[]): Promise<void> {
 
   const home = resolveHome(values.home);
   if (command === "init") return init(home, values);
+  // An empty value counts as unset.
+  const relay = values.relay ?? (process.env.VINDAO_RELAY || undefined);
+  if (command === "relay") {
+    const { runRelay } = await import("./run-relay.ts");
+    return runRelay(home, {
+      listen: values.listen ?? [DEFAULT_LISTEN_ADDRESS],
+      allow: values.allow ?? process.env.VINDAO_RELAY_ALLOW?.split(/[\s,]+/).filter(Boolean) ?? [],
+      json: values.json ?? false,
+    });
+  }
   if (command === "web") {
     const port = integer(values.port ?? "0");
     if (port > 65_535) throw new Error("--port must be at most 65535");
     const { runWeb } = await import("./web/run-web.ts");
-    return runWeb(home, { listen: values.listen, port, json: values.json ?? false });
+    return runWeb(home, { listen: values.listen, relay, port, json: values.json ?? false });
   }
 
   const workspace = openWorkspace(home);
@@ -117,7 +134,7 @@ async function main(args: string[]): Promise<void> {
     if (command === "node") {
       // Loaded on demand: the networking stack dominates start-up time.
       const { runNode } = await import("./run-node.ts");
-      await runNode(workspace, { listen: values.listen, json: values.json ?? false });
+      await runNode(workspace, { listen: values.listen, relay, json: values.json ?? false });
     } else {
       const { data, human } = run(workspace, values, command, action, argument);
       console.log(values.json ? JSON.stringify(data) : human);

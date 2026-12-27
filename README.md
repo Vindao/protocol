@@ -44,8 +44,8 @@ npm start -- --home .vindao/bob
 ```
 
 On one side, copy the address from **People**. On the other, paste it under **Add someone**. By default the
-address works only on the same computer and changes on every restart. `--listen` changes both, for example
-`npm start -- --listen /ip4/0.0.0.0/tcp/4001`. Read the [networking limits](docs/THREAT_MODEL.md#networking-limits)
+address works only on the same computer and changes on every restart. To connect from different places, follow
+[this guide](docs/CONNECTING.md). On the same network, `npm start -- --listen /ip4/0.0.0.0/tcp/4001` is enough. Read the [networking limits](docs/THREAT_MODEL.md#networking-limits)
 first.
 
 ## Use it from the command line
@@ -117,6 +117,7 @@ owner-only permissions, it cannot be recovered or revoked, and anyone who copies
 ## Documentation
 
 - [Vision](docs/VISION.md): purpose, principles and untested assumptions
+- [Connecting from different places](docs/CONNECTING.md): joining someone, and running a relay
 - [Protocol](docs/PROTOCOL.md): objects, signatures and synchronisation
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
 - [Threat model](docs/THREAT_MODEL.md): what is and is not protected

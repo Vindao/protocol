@@ -40,6 +40,12 @@ The CLI and the node share only the database. Commands therefore also work while
 `currency.ts` converts between typed amounts and minor units with a fixed ISO 4217 table. `Intl` is not used,
 because it shows some currencies with other decimals. Unknown currencies stay in minor units.
 
+## The relay
+
+`vindao relay` forwards encrypted connections to listed peers that cannot be reached directly. It is in
+`src/network/relay.ts`, and uses neither the ledger nor the sync protocol. `NetworkNode` joins a relay in
+`maintain()`, so it rejoins after an outage, and never counts one as a peer.
+
 ## Principles
 
 - **One gate.** Local and remote objects follow the same path, so a modified client gains nothing.

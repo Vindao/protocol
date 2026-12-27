@@ -36,7 +36,8 @@ and effort, satisfaction with the distribution, willingness to collaborate again
 1. **Verify and document Phase 1.** Done on 2026-12-27.
 2. **Local web interface.** Done, see [decision 8](decisions/0008-local-web-interface.md).
 3. **Onboarding for the first group.** A short guide that takes someone who is not a developer from nothing to a
-   connected node on another computer, over a home network or private VPN. Try it with one person first.
+   connected node on another computer. The [guide](CONNECTING.md) and a
+   [relay](decisions/0015-relay.md) exist. Still to do: host the relay and try it with one person.
 4. **Run milestones 1 and 2.** Fix only what blocks them.
 5. **Document the lessons learned** and improve the protocol where coordination actually failed. This includes
    [settlement deadlock](decisions/0012-settlement-deadlock.md).
@@ -52,7 +53,7 @@ and effort, satisfaction with the distribution, willingness to collaborate again
 
 ## Phase 3: beyond the local network
 
-NAT traversal and voluntary relays, opt-in discovery, encrypted delivery for offline participants, and more
+Direct connections through NAT, more voluntary relays, opt-in discovery, encrypted delivery for offline participants, and more
 efficient synchronisation.
 
 ## Phase 4: an ecosystem
@@ -66,6 +67,7 @@ efficient synchronisation.
 ## When a real need justifies it
 
 - **Bounded delegation** to AI agents, see [decision 10](decisions/0010-agents-and-principals.md).
+- **Project data between nodes**, see [decision 16](decisions/0016-code-hosting.md).
 - **Structured physical goods** and partial fulfilment, see [decision 11](decisions/0011-physical-goods.md).
 
 ## Open questions

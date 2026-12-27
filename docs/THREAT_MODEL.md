@@ -66,8 +66,10 @@ real work under the conditions in [decision 14](decisions/0014-first-group.md).
 ## Networking limits
 
 - **Discovery:** none. Peers exchange addresses manually.
-- **NAT traversal and relays:** none. Peers need a direct route, such as the same machine or network, a VPN
-  or a forwarded port. The default address accepts only local connections.
+- **NAT traversal:** none. Peers need a direct route, such as the same machine or network, a VPN or a forwarded
+  port, or a [relay](CONNECTING.md). The default address accepts only local connections.
+- **Relays:** a relay cannot read or alter traffic. Its operator sees IP addresses, peer ids, times and amounts of
+  traffic, and can refuse service. Anyone who has a relayed address can connect to that node from the internet.
 - **Offline peers:** two peers must be online together. Shared peers pass on public objects, but agreements
   move only between participants.
 - **Listening publicly** exposes the node to all the availability risks above. Do not do it yet.

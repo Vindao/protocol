@@ -6,6 +6,7 @@ const RECONNECT_MS = 5_000;
 
 export interface SyncLoopOptions {
   listen?: string[] | undefined;
+  relay?: string | undefined;
   onSync?: (result: SyncResult) => void;
   onError?: (message: string) => void;
   /** Called after a peer or another local process has added something. */
@@ -22,7 +23,7 @@ export interface SyncLoop {
 /** Keeps a workspace in step with its peers and with other processes using the same database. */
 export async function startSyncLoop(
   { identity, transportKey, store, ledger }: Workspace,
-  { listen, onSync, onError, onChange }: SyncLoopOptions,
+  { listen, relay, onSync, onError, onChange }: SyncLoopOptions,
 ): Promise<SyncLoop> {
   let version = store.externalVersion();
   const node = await NetworkNode.start({
@@ -38,6 +39,7 @@ export async function startSyncLoop(
     },
     knownPeers: () => store.peers(),
     ...(listen ? { listen } : {}),
+    ...(relay ? { relay } : {}),
     ...(onSync ? { onSync } : {}),
     ...(onError ? { onError } : {}),
   });

@@ -7,6 +7,7 @@ import type { Workspace } from "../workspace.ts";
 export class App {
   readonly home: string;
   readonly listen: string[] | undefined;
+  readonly relay: string | undefined;
   readonly #onError: (message: string) => void;
   #running: { workspace: Workspace; me: Participant; loop: SyncLoop } | undefined;
   #revision = 0;
@@ -19,16 +20,26 @@ export class App {
 
   constructor(
     home: string,
-    { listen, onError }: { listen?: string[] | undefined; onError: (message: string) => void },
+    {
+      listen,
+      relay,
+      onError,
+    }: {
+      listen?: string[] | undefined;
+      relay?: string | undefined;
+      onError: (message: string) => void;
+    },
   ) {
     this.home = home;
     this.listen = listen;
+    this.relay = relay;
     this.#onError = onError;
   }
 
   async start(workspace: Workspace): Promise<void> {
     const loop = await startSyncLoop(workspace, {
       listen: this.listen,
+      relay: this.relay,
       onChange: () => this.#revision++,
       onError: this.#onError,
       onSync: ({ peerId, identity }) => {
@@ -57,7 +68,12 @@ export class App {
 
   /** Changes whenever a page could look different. */
   version(): string {
-    return [this.#revision, ...(this.node?.connectedPeers() ?? []).sort()].join(" ");
+    const { node } = this;
+    return [
+      this.#revision,
+      ...(node?.addresses() ?? []),
+      ...(node?.connectedPeers() ?? []).sort(),
+    ].join(" ");
   }
 
   /** The identity a connected peer has proven, if it has completed a sync. */

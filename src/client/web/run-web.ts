@@ -8,7 +8,12 @@ import { startWebServer } from "./server.ts";
 /** Runs the node and the interface together until SIGINT or SIGTERM. */
 export async function runWeb(
   home: string,
-  { listen, port, json }: { listen: string[] | undefined; port: number; json: boolean },
+  {
+    listen,
+    relay,
+    port,
+    json,
+  }: { listen: string[] | undefined; relay: string | undefined; port: number; json: boolean },
 ): Promise<void> {
   const log = (event: string, data: object, human: string) =>
     console.log(json ? JSON.stringify({ event, ...data }) : human);
@@ -21,7 +26,7 @@ export async function runWeb(
     log("error", { message }, `Warning: ${safe(message)}`);
   };
 
-  const app = new App(home, { listen, onError });
+  const app = new App(home, { listen, relay, onError });
   try {
     if (hasIdentity(home)) await app.start(openWorkspace(home));
     const server = await startWebServer(createHandler(app), {
