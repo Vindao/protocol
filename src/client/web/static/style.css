@@ -1,0 +1,275 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f7f6f2, #171a19);
+  --surface: light-dark(#ffffff, #212524);
+  --text: light-dark(#1d2321, #e8ece9);
+  --muted: light-dark(#55605b, #a7b2ad);
+  --line: light-dark(#c9cfcb, #454d4a);
+  --accent: light-dark(#17594a, #8fd3bf);
+  --on-accent: light-dark(#ffffff, #10201b);
+  --warn: light-dark(#fff3d6, #3a2f14);
+  --warn-line: light-dark(#a86a00, #e0ab4a);
+  --danger: light-dark(#a02a1e, #ff9d90);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 46rem;
+  padding: 0 1rem 4rem;
+  background: var(--page);
+  color: var(--text);
+  font:
+    1rem / 1.55 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 1.2rem;
+  margin-top: 2rem;
+}
+h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.25rem;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+code {
+  font-size: 0.875em;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip {
+  position: absolute;
+  left: -100rem;
+}
+.skip:focus {
+  position: static;
+}
+.brand {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.brand span,
+.self,
+.hint,
+.optional,
+.none {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+nav a {
+  display: block;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.4rem;
+  text-decoration: none;
+}
+nav a[aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.35em;
+  border-radius: 1em;
+  background: var(--danger);
+  color: var(--page);
+  text-align: center;
+  font-size: 0.85em;
+}
+#notice:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+.document,
+.cards > li,
+details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+.document > h2:first-child,
+.cards > li > :first-child {
+  margin-top: 0;
+}
+.cards {
+  list-style: none;
+  padding: 0;
+}
+summary {
+  cursor: pointer;
+  min-height: 1.75rem;
+}
+dl {
+  margin: 0.5rem 0;
+}
+dl > div {
+  margin: 0.6rem 0;
+}
+dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+dd {
+  margin: 0;
+}
+dd > p,
+dd > ul {
+  margin: 0;
+}
+.cards p {
+  margin: 0.25rem 0;
+}
+.prose {
+  white-space: pre-wrap;
+}
+.quote {
+  border-left: 3px solid var(--line);
+  padding-left: 0.75rem;
+}
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.badge {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+}
+.badge.active,
+.badge.settled,
+.badge.final,
+.badge.open {
+  color: var(--accent);
+}
+.badge.rejected {
+  color: var(--danger);
+}
+.badge.differs,
+.badge.proposed,
+.warning {
+  background: var(--warn);
+}
+.warning,
+.problem {
+  border: 1px solid var(--warn-line);
+  border-left-width: 6px;
+  border-radius: 0.4rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+.problem {
+  border-color: var(--danger);
+}
+.difference {
+  color: var(--danger);
+}
+.field {
+  margin: 1rem 0;
+}
+.field label,
+legend {
+  font-weight: 600;
+}
+.field .hint {
+  margin: 0;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  margin: 1.25rem 0;
+  min-width: 0;
+}
+input:not([type="radio"], [type="checkbox"]),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+.option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+}
+.option input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+button,
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.4rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.secondary {
+  background: transparent;
+  color: var(--accent);
+}
+.danger {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+[hidden] {
+  display: none;
+}

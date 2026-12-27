@@ -20,9 +20,11 @@ export const resolveHome = (home?: string): string =>
 const identityFile = (home: string) => join(home, "identity.key");
 const transportFile = (home: string) => join(home, "transport.key");
 
+export const hasIdentity = (home: string): boolean => existsSync(identityFile(home));
+
 /** Creates a workspace. Never overwrites an existing identity. */
 export async function initWorkspace(home: string, importPem?: string): Promise<Workspace> {
-  if (existsSync(identityFile(home))) throw new Error(`an identity already exists in ${home}`);
+  if (hasIdentity(home)) throw new Error(`an identity already exists in ${home}`);
   const identity = importPem === undefined ? generateIdentity() : importIdentity(importPem);
   mkdirSync(home, { recursive: true, mode: 0o700 });
   chmodSync(home, 0o700);
@@ -36,7 +38,7 @@ export async function initWorkspace(home: string, importPem?: string): Promise<W
 }
 
 export function openWorkspace(home: string): Workspace {
-  if (!existsSync(identityFile(home))) {
+  if (!hasIdentity(home)) {
     throw new Error(`no identity in ${home}. Run "init" first.`);
   }
   const identity = importIdentity(readFileSync(identityFile(home), "utf8"));

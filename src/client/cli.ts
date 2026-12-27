@@ -13,6 +13,10 @@ const HELP = `handslag: decentralised economic coordination (prototype, do not u
 
 Usage: handslag <command> [options]
 
+Start here
+  web [--port <n>] [--listen <multiaddr>]...
+                                          Run your node with an interface in your browser
+
 Setup
   init [--name <display name>] [--import <key.pem>]
   whoami
@@ -57,6 +61,7 @@ const options = {
   name: text,
   import: text,
   listen: many,
+  port: text,
   description: text,
   outcome: text,
   budget: text,
@@ -100,6 +105,12 @@ async function main(args: string[]): Promise<void> {
 
   const home = resolveHome(values.home);
   if (command === "init") return init(home, values);
+  if (command === "web") {
+    const port = integer(values.port ?? "0");
+    if (port > 65_535) throw new Error("--port must be at most 65535");
+    const { runWeb } = await import("./web/run-web.ts");
+    return runWeb(home, { listen: values.listen, port, json: values.json ?? false });
+  }
 
   const workspace = openWorkspace(home);
   try {
