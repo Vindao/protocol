@@ -22,3 +22,27 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Set up like a person would
+        shell: cmd
+        run: windows\Einrichten.cmd
+      - name: Start from the desktop icon
+        shell: pwsh
+        run: |
+          $env:VINDAO_HOME = Join-Path $env:RUNNER_TEMP "vindao"
+          Start-Process (Join-Path ([Environment]::GetFolderPath("Desktop")) "Vindao.lnk")
+          $file = Join-Path $env:VINDAO_HOME "interface.url"
+          foreach ($i in 1..60) { if (Test-Path $file) { break }; Start-Sleep -Milliseconds 500 }
+          $page = Invoke-WebRequest (Get-Content $file) -Headers @{ "Accept-Language" = "de-DE" } -SessionVariable session
+          if ($page.Content -notmatch "Willkommen bei Vindao") { throw "The German start page did not open" }
+      - run: npm ci
+      - run: npm test

@@ -37,7 +37,8 @@ and effort, satisfaction with the distribution, willingness to collaborate again
 2. **Local web interface.** Done, see [decision 8](decisions/0008-local-web-interface.md).
 3. **Onboarding for the first group.** A short guide that takes someone who is not a developer from nothing to a
    connected node on another computer. The [guide](CONNECTING.md) and a
-   [relay](decisions/0015-relay.md) exist, and a first relay is hosted. Still to do: try it with one person.
+   [relay](decisions/0015-relay.md) exist, and a first relay is hosted. The interface is available in German, with a
+   [setup for Windows](ERSTE_SCHRITTE.md). Still to do: try it with one person.
 4. **Run milestones 1 and 2.** Fix only what blocks them.
 5. **Document the lessons learned** and improve the protocol where coordination actually failed. This includes
    [settlement deadlock](decisions/0012-settlement-deadlock.md).

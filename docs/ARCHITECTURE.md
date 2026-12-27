@@ -37,6 +37,13 @@ The CLI and the node share only the database. Commands therefore also work while
 - `static/live.js` asks every two seconds whether something changed. It never replaces a page that someone is
   using. Everything else works without it.
 
+Text is written in English and wrapped in `t()`, or `phrase()` if it contains markup. `german.ts` holds the
+translations, and a missing one is a type error. The browser decides the language of each request. What people
+write and sign is never translated.
+
+`interface.url` in the home directory holds the link while the interface runs, so that `--open` can show the running
+one again. `windows/` contains the setup and start files for Windows.
+
 `currency.ts` converts between typed amounts and minor units with a fixed ISO 4217 table. `Intl` is not used,
 because it shows some currencies with other decimals. Unknown currencies stay in minor units.
 

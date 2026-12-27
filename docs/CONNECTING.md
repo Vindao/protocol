@@ -7,6 +7,8 @@ person's address.
 
 ## Joining someone
 
+On Windows, [this German guide](ERSTE_SCHRITTE.md) needs no terminal.
+
 1. Install [Node.js](https://nodejs.org) 24 or newer.
 2. Get the Vindao folder from the person who invited you and open a terminal in it.
 3. Run `npm ci` once, then `npm start`. Open the link it prints.

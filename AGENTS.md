@@ -24,6 +24,7 @@ properties) and import with the `.ts` extension.
 - Money is an integer number of minor units. Use `BigInt` where products or sums could overflow.
 - Private keys are never logged, sent or stored in the database.
 - Agreements, contributions, settlements and decisions only go to their participants.
+- Text in the web interface goes through `t()` or `phrase()` and has a German translation.
 - Text from peers passes through `safe()` before it is printed.
 - Do not define fairness in the protocol. Add a new distribution mechanism instead.
 - Nothing approves an agreement or settlement without an explicit decision by the principal it binds. Do not

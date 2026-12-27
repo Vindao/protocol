@@ -27,11 +27,12 @@ real work under the conditions in [decision 14](decisions/0014-first-group.md).
 **Identity and keys**
 
 - Keys are stored unencrypted. Malware or a copied backup means full impersonation.
-- Whoever has the interface's link can act as you until Vindao stops. It is printed in the terminal and may
-  remain in browser history. Other programs running under your account can already read your keys.
+- Whoever has the interface's link can act as you until Vindao stops. It is printed in the terminal,
+  stored next to the key while Vindao runs, and may remain in browser history. Other programs running under your account can already read your keys.
 - Browser extensions with access to the page can read and change everything in the interface.
 - The interface has no timeout and no lock. Anyone at your unlocked computer can use an open session.
 - There is no recovery, rotation or revocation.
+- On Windows, only the permissions of your user folder protect the key and database.
 - There is no delegation. An AI agent or program that holds your key has your full authority.
 - Nothing shows whether an identity belongs to a person or an AI agent.
 - Anyone can create any number of identities and choose any display name. Verify a `did:key` through
