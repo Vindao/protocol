@@ -15,13 +15,17 @@ export function safe(text: string): string {
 
 export const shortId = (id: string): string => id.replace("sha256:", "").slice(0, 12);
 
+/** Enough of an identity to tell people with the same display name apart. */
+export const shortKey = (identity: string): string =>
+  `${identity.slice(0, 16)}…${identity.slice(-6)}`;
+
 /** Stays in minor units: the number of decimals depends on the currency. */
 export const money = ({ amountMinor, currency }: Money): string =>
   `${amountMinor} ${currency} (minor units)`;
 
 export function person(ledger: Ledger, identity: string): string {
   const name = displayName(ledger, identity);
-  const key = `${identity.slice(0, 16)}…${identity.slice(-6)}`;
+  const key = shortKey(identity);
   const label = name === undefined ? key : `${safe(name)} <${key}>`;
   return identity === ledger.self ? `${label} (you)` : label;
 }
