@@ -1,0 +1,64 @@
+# Threat model
+
+Phase 1 is a prototype for people who know each other and use synthetic data. It has not been audited.
+
+## What is protected
+
+| Threat                                       | Protection                                                    |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| Forged or altered objects                    | Ed25519 signatures and content ids, checked before storage    |
+| Reading or changing traffic between peers    | Noise encryption with authenticated peer ids                  |
+| Obtaining agreements by claiming an identity | Each connection proves control of the identity key            |
+| Outsiders voting on an agreement             | Only participants' objects are accepted                       |
+| Replayed or duplicated messages              | Content ids make them harmless                                |
+| Malformed or oversized input                 | Strict schemas, 64 KiB objects, 4 MiB frames, 30 s time limit |
+| Terminal control codes in peer text          | Replaced before printing                                      |
+| Other local users reading keys               | Owner-only directory and key files                            |
+
+## What is not protected
+
+**Identity and keys**
+
+- Keys are stored unencrypted. Malware or a copied backup means full impersonation.
+- There is no recovery, rotation or revocation.
+- Anyone can create any number of identities and choose any display name. Verify a `did:key` through
+  another channel before relying on it.
+
+**Privacy**
+
+- Demands and offers are public to every peer and are passed on. Closing one does not delete it, and
+  deletion cannot be enforced. This has consequences for data protection law that need advice before real
+  personal data is used.
+- One identity key signs everything, so a person's activity can be linked.
+- Peers see your IP address, peer id and identity. Any peer that can reach your node can connect to it.
+- Participants can disclose an agreement to anyone, with signatures that prove its authenticity.
+- An agreement's id is visible only to participants, but network observers can see traffic timing and size.
+
+**Truth and fairness**
+
+- Signatures prove who said something, not that it is true. Contributions, revenue, expenses and payment
+  references are claims. A final settlement is not proof of payment.
+- `createdAt` can be set to any time by its author.
+- Approval is unanimous, so one person can block a settlement by refusing or disappearing. The fallback is
+  a social commitment that software cannot enforce.
+- Approval is binding immediately, even while others have not decided. There is no way to withdraw it.
+- This software makes no claim about the legal effect of an agreement.
+
+**Availability**
+
+- There are no rate limits, storage quotas or blocklists. A hostile peer can fill the disk.
+- A peer can withhold objects, and you cannot detect it.
+
+## Networking limits
+
+- **Discovery:** none. Peers exchange addresses manually.
+- **NAT traversal and relays:** none. Peers need a direct route, such as the same machine or network, a VPN
+  or a forwarded port. The default address accepts only local connections.
+- **Offline peers:** two peers must be online together. Shared peers pass on public objects, but agreements
+  move only between participants.
+- **Listening publicly** exposes the node to all the availability risks above. Do not do it yet.
+
+## Before inviting real participants
+
+Encrypted keys with rotation and recovery, rate limits and quotas, peer allow and block lists, a data
+protection review, a private channel for security reports, and an independent security review.

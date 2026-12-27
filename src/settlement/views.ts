@@ -1,0 +1,55 @@
+import { type Approvals, agreementView, approvalsFor, type Ledger } from "../coordination/index.ts";
+import type { Body, ObjectOf } from "../protocol/index.ts";
+import type { MechanismRegistry } from "./distribution.ts";
+
+export interface SettlementView {
+  settlement: ObjectOf<"settlement">;
+  /** "final" means everyone approved the record. It is not evidence that money moved. */
+  status: "proposed" | "final" | "rejected";
+  approvals: Approvals;
+  /** Whether the split equals the one agreed up front. Null if this node cannot compute it. */
+  matchesAgreement: boolean | null;
+  /** The agreed way forward, present once a proposal has been rejected. */
+  fallback?: Body<"agreement">["fallback"];
+}
+
+export function netMinor(body: Pick<Body<"settlement">, "revenueMinor" | "expenses">): number {
+  return body.expenses.reduce((net, expense) => net - expense.amountMinor, body.revenueMinor);
+}
+
+export function settlementView(
+  ledger: Ledger,
+  mechanisms: MechanismRegistry,
+  id: string,
+): SettlementView {
+  const settlement = ledger.require(id, "settlement");
+  const { agreement, status: agreementStatus } = agreementView(ledger, settlement.body.agreement);
+  const { participants, distribution, fallback } = agreement.body;
+  const approvals = approvalsFor(ledger, id, participants);
+  const agreementActive = agreementStatus === "active" || agreementStatus === "settled";
+
+  let matchesAgreement: boolean | null = null;
+  try {
+    const agreed = mechanisms.distribute(distribution, netMinor(settlement.body), participants);
+    const proposed = new Map(
+      settlement.body.distribution.map((share) => [share.participant, share.amountMinor]),
+    );
+    matchesAgreement = agreed.every((s) => proposed.get(s.participant) === s.amountMinor);
+  } catch {
+    // Unknown mechanism or unusable parameters: leave the comparison undecided.
+  }
+
+  const status =
+    approvals.outcome === "rejected"
+      ? "rejected"
+      : approvals.outcome === "accepted" && agreementActive
+        ? "final"
+        : "proposed";
+  return {
+    settlement,
+    status,
+    approvals,
+    matchesAgreement,
+    ...(status === "rejected" ? { fallback } : {}),
+  };
+}

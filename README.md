@@ -1,0 +1,104 @@
+# CoSpace
+
+An open, peer-to-peer protocol that connects what people need with what people can do. Participants
+publish demands and offers, form agreements, and record how they share the value they create. There is
+no central server, account registry, token or mandatory fee.
+
+**Status: Phase 1 prototype.** It works between directly connected peers. It is not ready for real
+participants, real money or sensitive data. Read the [threat model](docs/THREAT_MODEL.md) first.
+
+## Install
+
+Requires Node.js 24 or newer.
+
+```sh
+npm ci
+```
+
+## See it work
+
+```sh
+npm run demo
+```
+
+This starts two separate node processes, each with its own identity and database. They exchange a
+demand and an offer, approve an agreement and a settlement, and then one of them restarts. All data is
+synthetic, no payment is made, and the temporary files are removed afterwards.
+
+## Try it yourself
+
+Use three terminals in this directory. Define these helpers in each one:
+
+```sh
+alice() { node src/client/cli.ts --home .cospace/alice "$@"; }
+bob()   { node src/client/cli.ts --home .cospace/bob "$@"; }
+```
+
+1. In terminal 1, create Alice and start her node. It prints an address.
+
+   ```sh
+   alice init --name Alice
+   alice node
+   ```
+
+2. In terminal 2, create Bob, add Alice's address and start his node.
+
+   ```sh
+   bob init --name Bob
+   bob peer add <Alice's address>
+   bob node
+   ```
+
+3. In terminal 3, act as both people. Changes reach the other node within about a second.
+
+   ```sh
+   alice demand create --description "Translate a guide" --outcome "A German text" \
+     --budget 50000 --currency EUR
+   bob demand list
+   bob offer create --capability "German translation"
+   alice offer list
+   ```
+
+4. Agree on the work. Amounts are in minor units, so `50000 EUR` is 500 euros. Shares are weights.
+
+   ```sh
+   alice agreement propose --demand <demand id> --offer <offer id> \
+     --scope "Translate the guide" --outcome "A German text" \
+     --amount 50000 --currency EUR --share me=20 --share Bob=80
+   alice agreement approve <agreement id>
+   bob agreement show <agreement id>
+   bob agreement approve <agreement id>
+   ```
+
+5. Record the result. Without `--share`, a settlement uses the split agreed in step 4.
+
+   ```sh
+   bob contribution add --agreement <agreement id> --description "Translated 10 pages"
+   bob settlement propose --agreement <agreement id> --revenue 50000 \
+     --expense "me:2000:Proofreading software"
+   bob settlement approve <settlement id>
+   alice settlement show <settlement id>
+   alice settlement approve <settlement id>
+   ```
+
+Stop a node with Ctrl+C and start it again: its state is still there. Alice's port changes on restart
+unless you fix it, for example with `alice node --listen /ip4/127.0.0.1/tcp/4001`.
+
+Run `alice --help` for every command. Add `--json` for machine-readable output.
+
+## Your keys
+
+`identity.key` in your home directory **is** your identity. Back it up. It is stored unencrypted with
+owner-only permissions, it cannot be recovered or revoked, and anyone who copies it can act as you.
+
+## Documentation
+
+- [Protocol](docs/PROTOCOL.md): objects, signatures and synchronisation
+- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
+- [Threat model](docs/THREAT_MODEL.md): what is and is not protected
+- [Roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md) and [instructions for AI agents](AGENTS.md)
+
+## License
+
+[MIT](LICENSE)
