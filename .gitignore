@@ -3,4 +3,4 @@ dist/
 .env
 *.key
 *.sqlite*
-.cospace/
+.handslag/

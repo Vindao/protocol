@@ -25,6 +25,11 @@ efficient synchronisation.
 A second independent implementation with shared conformance tests, more distribution mechanisms, and open
 governance of the protocol.
 
+## Blocking any distribution
+
+- [Choose the license](decisions/0007-license.md) and check the name for trademark conflicts. Until then the
+  repository stays private and nothing is released.
+
 ## Open questions
 
 - How should a participant who disappears be handled without giving anyone central authority?

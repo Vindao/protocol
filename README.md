@@ -1,4 +1,4 @@
-# CoSpace
+# Handslag
 
 An open, peer-to-peer protocol that connects what people need with what people can do. Participants
 publish demands and offers, form agreements, and record how they share the value they create. There is
@@ -30,8 +30,8 @@ synthetic, no payment is made, and the temporary files are removed afterwards.
 Use three terminals in this directory. Define these helpers in each one:
 
 ```sh
-alice() { node src/client/cli.ts --home .cospace/alice "$@"; }
-bob()   { node src/client/cli.ts --home .cospace/bob "$@"; }
+alice() { node src/client/cli.ts --home .handslag/alice "$@"; }
+bob()   { node src/client/cli.ts --home .handslag/bob "$@"; }
 ```
 
 1. In terminal 1, create Alice and start her node. It prints an address.
@@ -101,4 +101,5 @@ owner-only permissions, it cannot be recovered or revoked, and anyone who copies
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for now, as a placeholder. The [license decision](docs/decisions/0007-license.md) is open and
+must be made before the project is distributed in any form.

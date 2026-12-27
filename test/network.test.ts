@@ -17,7 +17,7 @@ import { createHello, verifyHello } from "../src/network/hello.ts";
 import { NetworkNode, type Replica, SYNC_PROTOCOL } from "../src/network/index.ts";
 import { agreementBody, demandBody } from "./helpers/people.ts";
 
-const root = mkdtempSync(join(tmpdir(), "cospace-test-"));
+const root = mkdtempSync(join(tmpdir(), "handslag-test-"));
 const cleanups: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();

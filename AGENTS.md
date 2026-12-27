@@ -33,3 +33,6 @@ properties) and import with the `.ts` extension.
 The non-goals in the [roadmap](docs/ROADMAP.md) are deliberate. Do not add tokens, blockchains, payment
 processing, custody, central registries, reputation scores or AI matching without an accepted decision
 record. Prefer the smallest change that works, and justify every new dependency.
+
+Do not publish the repository, a package or a release until
+[decision 7](docs/decisions/0007-license.md) on the license is resolved.

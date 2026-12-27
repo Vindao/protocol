@@ -9,9 +9,9 @@ import * as format from "./format.ts";
 import { Participant } from "./participant.ts";
 import { initWorkspace, openWorkspace, resolveHome, type Workspace } from "./workspace.ts";
 
-const HELP = `cospace: decentralised economic coordination (prototype, do not use with real money)
+const HELP = `handslag: decentralised economic coordination (prototype, do not use with real money)
 
-Usage: cospace <command> [options]
+Usage: handslag <command> [options]
 
 Setup
   init [--name <display name>] [--import <key.pem>]
@@ -44,7 +44,7 @@ Collaborate
 <id> may be shortened to any unique prefix. Amounts are integers in minor units (cents).
 
 Global options
-  --home <directory>   Defaults to $COSPACE_HOME or ~/.cospace
+  --home <directory>   Defaults to $HANDSLAG_HOME or ~/.handslag
   --json               Machine-readable output
 `;
 

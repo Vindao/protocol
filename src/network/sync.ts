@@ -5,7 +5,7 @@ import type { Identity } from "../identity/index.ts";
 import { objectIdSchema, type ProtocolObject } from "../protocol/index.ts";
 import { createHello, verifyHello } from "./hello.ts";
 
-export const SYNC_PROTOCOL = "/cospace/sync/0.1.0";
+export const SYNC_PROTOCOL = "/handslag/sync/0.1.0";
 const MAX_FRAME_BYTES = 4 * 1024 * 1024;
 const MAX_OBJECTS = 50_000;
 

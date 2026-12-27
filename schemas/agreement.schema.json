@@ -1,11 +1,11 @@
 {
-  "title": "cospace/0.1 agreement",
+  "title": "handslag/0.1 agreement",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
     "protocol": {
       "type": "string",
-      "const": "cospace/0.1"
+      "const": "handslag/0.1"
     },
     "type": {
       "type": "string",

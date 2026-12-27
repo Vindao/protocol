@@ -1,5 +1,5 @@
 {
-  "name": "cospace",
+  "name": "handslag",
   "version": "0.1.0",
   "description": "Decentralised peer-to-peer economic coordination protocol: reference implementation",
   "private": true,
@@ -9,10 +9,10 @@
     "node": ">=24"
   },
   "bin": {
-    "cospace": "dist/client/cli.js"
+    "handslag": "dist/client/cli.js"
   },
   "scripts": {
-    "cospace": "node src/client/cli.ts",
+    "handslag": "node src/client/cli.ts",
     "demo": "node scripts/demo.ts",
     "schemas": "node scripts/generate-schemas.ts",
     "build": "tsc -p tsconfig.build.json",

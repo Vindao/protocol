@@ -17,7 +17,7 @@ type Hello = z.infer<typeof helloSchema>;
 
 const bindingBytes = (identity: string, peerId: string) =>
   new TextEncoder().encode(
-    `cospace-node-binding\n${canonicalize({ protocol: PROTOCOL_VERSION, identity, peerId })}`,
+    `handslag-node-binding\n${canonicalize({ protocol: PROTOCOL_VERSION, identity, peerId })}`,
   );
 
 export function createHello(identity: Identity, peerId: string): Hello {

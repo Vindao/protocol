@@ -63,7 +63,7 @@ test("malformed objects are rejected", () => {
     {},
     deep,
     { ...demand, type: "token" },
-    { ...demand, protocol: "cospace/9" },
+    { ...demand, protocol: "handslag/9" },
     { ...demand, extra: true },
     { ...demand, body: { ...demand.body, extra: true } },
     { ...demand, body: { ...demand.body, description: "  padded  " } },

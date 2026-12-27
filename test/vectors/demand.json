@@ -1,11 +1,11 @@
 {
   "comment": "Interoperability vector. The private key is public test data: never use it for a real identity.",
   "testOnlyPrivateKey": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIDq0p2EslMrDPWckWGEicrqoxJE8pGK1ZNfCoh9B+/dn\n-----END PRIVATE KEY-----\n",
-  "signingInput": "cospace-object\n{\"author\":\"did:key:z6MkjqgRjbF1ht2vW731aZ6p1wzudzZLP1tQSLJfkG9AuShm\",\"body\":{\"budget\":{\"amountMinor\":50000,\"currency\":\"EUR\"},\"description\":\"Translate a guide – 10 pages\",\"desiredOutcome\":\"A German text\"},\"createdAt\":\"2026-01-02T03:04:05.678Z\",\"protocol\":\"cospace/0.1\",\"type\":\"demand\"}",
+  "signingInput": "handslag-object\n{\"author\":\"did:key:z6MkjqgRjbF1ht2vW731aZ6p1wzudzZLP1tQSLJfkG9AuShm\",\"body\":{\"budget\":{\"amountMinor\":50000,\"currency\":\"EUR\"},\"description\":\"Translate a guide – 10 pages\",\"desiredOutcome\":\"A German text\"},\"createdAt\":\"2026-01-02T03:04:05.678Z\",\"protocol\":\"handslag/0.1\",\"type\":\"demand\"}",
   "object": {
-    "protocol": "cospace/0.1",
+    "protocol": "handslag/0.1",
     "type": "demand",
-    "id": "sha256:6cffb5945bcd5963d1bf1c5d268153194b66ef79d6b69a17c37e28a9f4bd59e8",
+    "id": "sha256:3890ae2de49644b11d9fc273cc134f7109e6ed1201559927e44d5b7f73b32526",
     "author": "did:key:z6MkjqgRjbF1ht2vW731aZ6p1wzudzZLP1tQSLJfkG9AuShm",
     "createdAt": "2026-01-02T03:04:05.678Z",
     "body": {
@@ -16,6 +16,6 @@
         "currency": "EUR"
       }
     },
-    "signature": "VpGBSmcm96AF5OIbTjHXAHkmxSInWV6QThh0ZgcD8I5N_bP5CMYr4vx1L6BX9N_EQA_lr-SeNQbt0mEFOpC3AA"
+    "signature": "Rvdw8ob5RSXlShmQKMk-i5BsHjcxkKhTnwAQmF7xIDPT75_pK_IDHc182sipc7RQeH2rFUZMn4O70fYOIecZDw"
   }
 }
