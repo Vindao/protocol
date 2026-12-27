@@ -15,8 +15,11 @@ const run = (home: string, ...args: string[]) =>
 test("init creates private key files and never overwrites an identity", () => {
   assert.equal(run("a", "init", "--name", "Alice").status, 0);
   const key = join(root, "a", "identity.key");
-  assert.equal(statSync(key).mode & 0o777, 0o600);
-  assert.equal(statSync(join(root, "a")).mode & 0o777, 0o700);
+  // Windows has no such modes. There the permissions of the user folder protect the key.
+  if (process.platform !== "win32") {
+    assert.equal(statSync(key).mode & 0o777, 0o600);
+    assert.equal(statSync(join(root, "a")).mode & 0o777, 0o700);
+  }
   const before = readFileSync(key, "utf8");
   const again = run("a", "init");
   assert.equal(again.status, 1);
