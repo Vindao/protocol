@@ -4,7 +4,7 @@ An open, peer-to-peer protocol that connects what people need with what people c
 publish demands and offers, form agreements, and record how they share the value they create. There is
 no central server, account registry, token or mandatory fee.
 
-**Status: Phase 1 prototype.** It works between directly connected peers. It is not ready for real
+**Status: prototype.** It works between directly connected peers. It is not ready for real
 participants, real money or sensitive data. Read the [threat model](docs/THREAT_MODEL.md) first.
 
 ## Install
@@ -25,9 +25,32 @@ This starts two separate node processes, each with its own identity and database
 demand and an offer, approve an agreement and a settlement, and then one of them restarts. All data is
 synthetic, no payment is made, and the temporary files are removed afterwards.
 
-## Try it yourself
+## Use it in your browser
 
-Use three terminals in this directory. Define these helpers in each one:
+```sh
+npm start
+```
+
+This runs your node and prints a link. Open the link and follow the steps: create an identity, back up your
+key, and connect with someone. The interface covers everything up to an agreed settlement. Keep the terminal
+window open while you use it, and do not share the link: it lets anyone on your computer act as you.
+
+To try both sides on one computer, start one interface per person in two terminals and open each link in
+its own window:
+
+```sh
+npm start -- --home .handslag/alice
+npm start -- --home .handslag/bob
+```
+
+On one side, copy the address from **People**. On the other, paste it under **Add someone**. By default the
+address works only on the same computer and changes on every restart. `--listen` changes both, for example
+`npm start -- --listen /ip4/0.0.0.0/tcp/4001`. Read the [networking limits](docs/THREAT_MODEL.md#networking-limits)
+first.
+
+## Use it from the command line
+
+The interface and the commands can be used side by side. Use three terminals in this directory. Define these helpers in each one:
 
 ```sh
 alice() { node src/client/cli.ts --home .handslag/alice "$@"; }

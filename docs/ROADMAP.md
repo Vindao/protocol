@@ -1,15 +1,14 @@
 # Roadmap
 
-## Phase 1: minimum viable network (this version)
+## Phase 1: minimum viable network (done)
 
 Signed objects, two or more directly connected peers, agreements, settlements, a CLI and documentation.
 
-## Phase 2: usable by a small trusted group (next)
+## Phase 2: usable by a small trusted group (in progress)
 
 In order of priority:
 
-1. **Local web interface.** Served by the node on localhost only, built on `Participant` and the existing
-   views. It needs a per-session token and origin checks, because any website can send requests to localhost.
+1. **Local web interface.** Done, see [decision 8](decisions/0008-local-web-interface.md).
 2. **Safer peers.** Allow and block lists, storage quotas and rate limits.
 3. **Safer keys.** Passphrase encryption, backup, then rotation and revocation.
 4. **Withdrawing proposals** and approvals that expire, so nobody is bound indefinitely to a proposal.

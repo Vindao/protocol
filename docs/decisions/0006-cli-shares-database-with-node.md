@@ -9,4 +9,5 @@ and short commands both need access to the same state.
 another process has changed the database.
 
 **Consequences.** There is no local API to design or secure, and commands work while the node is stopped.
-Changes take up to half a second to be sent. The planned web interface will need a protected local API.
+Changes take up to half a second to be sent. The web interface has its own
+protection, see [decision 8](0008-local-web-interface.md).

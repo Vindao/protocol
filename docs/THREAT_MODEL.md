@@ -1,25 +1,35 @@
 # Threat model
 
-Phase 1 is a prototype for people who know each other and use synthetic data. It has not been audited.
+Handslag is a prototype for people who know each other and use synthetic data. It has not been audited.
 
 ## What is protected
 
-| Threat                                       | Protection                                                    |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| Forged or altered objects                    | Ed25519 signatures and content ids, checked before storage    |
-| Reading or changing traffic between peers    | Noise encryption with authenticated peer ids                  |
-| Obtaining agreements by claiming an identity | Each connection proves control of the identity key            |
-| Outsiders voting on an agreement             | Only participants' objects are accepted                       |
-| Replayed or duplicated messages              | Content ids make them harmless                                |
-| Malformed or oversized input                 | Strict schemas, 64 KiB objects, 4 MiB frames, 30 s time limit |
-| Terminal control codes in peer text          | Replaced before printing                                      |
-| Other local users reading keys               | Owner-only directory and key files                            |
+| Threat                                       | Protection                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Forged or altered objects                    | Ed25519 signatures and content ids, checked before storage                               |
+| Reading or changing traffic between peers    | Noise encryption with authenticated peer ids                                             |
+| Obtaining agreements by claiming an identity | Each connection proves control of the identity key                                       |
+| Outsiders voting on an agreement             | Only participants' objects are accepted                                                  |
+| Replayed or duplicated messages              | Content ids make them harmless                                                           |
+| Malformed or oversized input                 | Strict schemas, 64 KiB objects, 4 MiB frames, 30 s time limit                            |
+| Terminal control codes in peer text          | Replaced before printing                                                                 |
+| Script or markup in peer text                | Escaped by default, and a content security policy without inline code or foreign sources |
+| Websites sending requests to the interface   | Exact `Origin`, `SameSite=Strict` cookie and a token in every form                       |
+| DNS rebinding                                | Exact `Host`, which must be `127.0.0.1` and the port                                     |
+| Clickjacking                                 | Framing is forbidden                                                                     |
+| Other machines opening the interface         | It listens on `127.0.0.1` only, and this cannot be changed                               |
+| The identity key leaking through the browser | It is never sent there. An existing key is loaded by its path                            |
+| Other local users reading keys               | Owner-only directory and key files                                                       |
 
 ## What is not protected
 
 **Identity and keys**
 
 - Keys are stored unencrypted. Malware or a copied backup means full impersonation.
+- Whoever has the interface's link can act as you until Handslag stops. It is printed in the terminal and may
+  remain in browser history. Other programs running under your account can already read your keys.
+- Browser extensions with access to the page can read and change everything in the interface.
+- The interface has no timeout and no lock. Anyone at your unlocked computer can use an open session.
 - There is no recovery, rotation or revocation.
 - Anyone can create any number of identities and choose any display name. Verify a `did:key` through
   another channel before relying on it.
